@@ -359,7 +359,7 @@
     </div>
   </section>
 
-  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v2.0</footer>
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v3.0</footer>
 </div>
 
 <script>
@@ -2149,76 +2149,70 @@ const PEN_LINES = [
   [["まだ？","今天還沒練喔。沒事，我站著等就好。"],["待ってるよ","墨都磨好了，你慢慢來。"],["ひま？","有空滑手機，應該也有空寫一個字吧。"]],
   [["ふーん","昨天沒來啊。沒關係，我也沒有很在意。"],["べつに","沒怎樣。我說了，沒怎樣。"]],
   [["へえ…","{n} 天沒來了。あ 跟 お 還分得出來嗎？"],["忙しいんだ","很忙嘛，忙到一個假名都寫不了。"]],
-  [["もういい","{n} 天了。筆我折斷了，反正也沒人用。"],["うそつき","是誰說要把五十音學起來的？"]],
+  [["もういい","{n} 天了。你看，我的筆尖都氣到分岔了。"],["うそつき","是誰說要把五十音學起來的？"]],
   [["……","{n} 天了。我不想轉過去看你。"],["だれ？","請問你是哪位？"]],
 ];
 const PEN_HELLO = [["はじめまして","我是ペン師範。一天寫一個單字就好，我不會生氣的。應該。"]];
 
+/* 造型規範
+   概念：ペン師範本身就是一支毛筆。三個記憶點：毛筆尖瀏海、沾墨的翅膀尖、練完才有的花丸。
+   規則：所有轉角都要圓；頭身是同一個輪廓；白色正面與輪廓等距；平靜時順毛，生氣才炸毛。 */
+let penUid = 0;
 function penSVG(m){
-  const H="#5d6078", G="#b9bdc9", L="#dfe1e8", W="#a4a9b8", F="#6d6f80", B="#4a4c5e", K="#2f2b33";
+  const H="#5d6078", W="#767a95", F="#8f93aa", B="#4a4c5e", K="#2b2833", R="#e2604a";
+  const id="pen"+(++penUid);
   const line=(d,w=5,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const el=(x,y,a,b,f,r=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" transform="rotate(${r} ${x} ${y})"/>`;
-  // 造型規則：所有轉角都要圓。soft() 用同色圓角描邊把凸角磨圓；凹角直接畫成平滑曲線
+  const el=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
   const soft=(d,f,w=4)=>`<path d="${d}" fill="${f}" stroke="${f}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
-  // 毛：puff=0 是順毛（平滑橢圓），越大越蓬；毛尖和毛縫都是連續曲線
-  // at(u) 回傳輪廓上 u(0~1) 的 [x,y,外法線x,外法線y]
-  const furry=(at,n,puff,f)=>{
-    const c=[];
-    for(let i=0;i<n;i++) for(const [t,k] of [[0,-.12],[.17,.42],[.5,.62],[.83,.42]]){
-      const p=at((i+t)/n); c.push([p[0]+p[2]*k*puff, p[1]+p[3]*k*puff]);
+  // 身體輪廓（一筆到底）；puff>0 時沿法線長出圓毛球
+  const seg=[[100,190,62,190,34,178,32,150],[32,150,30,132,33,116,34,96],[34,96,36,58,62,32,100,32],[100,32,138,32,164,58,166,96],[166,96,167,116,170,132,168,150],[168,150,166,178,138,190,100,190]];
+  const body=puff=>{
+    if(!puff) return `<path d="M100 190${seg.map(q=>"C"+q.slice(2).join(" ")).join("")}Z" fill="${H}"/>`;
+    const pts=[]; seg.forEach(q=>{ for(let i=0;i<40;i++){ const t=i/40,n=1-t,b=[n*n*n,3*n*n*t,3*n*t*t,t*t*t]; pts.push([0,1].map(a=>b.reduce((v,w,j)=>v+w*q[a+2*j],0))); } });
+    const L=[0]; pts.forEach((p,i)=>{ const q=pts[(i+1)%pts.length]; L.push(L[i]+Math.hypot(q[0]-p[0],q[1]-p[1])); });
+    const n=24, c=[];
+    for(let k=0;k<n;k++) for(const [t,h] of [[0,-.12],[.17,.42],[.5,.62],[.83,.42]]){
+      const w=(k+t)/n*L[pts.length]; let i=0; while(i<pts.length-1&&L[i+1]<w) i++;
+      const p=pts[i],q=pts[(i+1)%pts.length],l=L[i+1]-L[i]||1,u=(w-L[i])/l,dx=(q[0]-p[0])/l,dy=(q[1]-p[1])/l;
+      c.push([p[0]+(q[0]-p[0])*u+dy*h*puff, p[1]+(q[1]-p[1])*u-dx*h*puff]);
     }
     const mid=(p,q)=>`${((p[0]+q[0])/2).toFixed(1)} ${((p[1]+q[1])/2).toFixed(1)}`;
-    let d=`M${mid(c[c.length-1],c[0])}`;
-    c.forEach((p,i)=>d+=`Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mid(p,c[(i+1)%c.length])}`);
-    return `<path d="${d}Z" fill="${f}"/>`;
+    return `<path d="M${mid(c[c.length-1],c[0])}${c.map((p,i)=>`Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mid(p,c[(i+1)%c.length])}`).join("")}Z" fill="${H}"/>`;
   };
-  const fur=(cx,cy,rx,ry,n,puff,f)=> puff ? furry(u=>{ const a=u*2*Math.PI; return [cx+rx*Math.cos(a),cy+ry*Math.sin(a),Math.cos(a),Math.sin(a)]; },n,puff,f) : el(cx,cy,rx,ry,f);
-  // 身體：從頭的側邊沿切線接下來，頭身是同一條連續輪廓（上緣藏在頭後面）
-  const torso=(puff,f)=>{
-    const seg=[[154,110,148,117.3,146,126,148,138],[148,138,152,162,140,187,100,187],[100,187,60,187,48,162,52,138],[52,138,54,126,52,117.3,46,110]];
-    if(!puff) return `<path d="M154 110${seg.map(q=>"C"+q.slice(2).join(" ")).join("")}Z" fill="${f}"/>`;
-    const pts=[]; seg.forEach(q=>{ for(let i=0;i<40;i++){ const t=i/40,m=1-t,b=[m*m*m,3*m*m*t,3*m*t*t,t*t*t]; pts.push([0,1].map(a=>b.reduce((v,w,j)=>v+w*q[a+2*j],0))); } });
-    for(let i=0;i<40;i++) pts.push([46+108*i/40,110]);
-    pts.push(...pts.splice(0,80)); // 從底部中央起算，左右毛球才會對稱
-    const L=[0]; pts.forEach((p,i)=>{ const q=pts[(i+1)%pts.length]; L.push(L[i]+Math.hypot(q[0]-p[0],q[1]-p[1])); });
-    return furry(u=>{ const w=u*L[pts.length]; let i=0; while(i<pts.length-1&&L[i+1]<w) i++;
-      const p=pts[i],q=pts[(i+1)%pts.length],l=L[i+1]-L[i]||1,t=(w-L[i])/l,dx=(q[0]-p[0])/l,dy=(q[1]-p[1])/l;
-      return [p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,dy,-dx]; },20,puff,f);
-  };
-  const puff=[0,0,0,9,15,15][m];
-  const brush=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-3" y="-34" width="6" height="46" rx="3" fill="#a9713c"/>${soft("M-3.5 -35Q-5 -45 0 -51Q5 -45 3.5 -35Z",K,4)}</g>`;
-  const wings=[
-    brush(179,140,12)+el(39,141,10,25,W,-68)+el(161,141,10,25,W,68),
-    brush(161,170,12)+el(49,153,10,23,W,14)+el(151,153,10,23,W,-14),
-    el(49,153,10,23,W,14)+el(151,153,10,23,W,-14),
-    el(48,153,10,23,W,18)+el(152,153,10,23,W,-18),
-    el(43,155,10,23,W,38)+el(157,155,10,23,W,-38),
-    "",
-  ][m];
-  const tuft = line("M97 26Q92 12 101 7M103 26Q107 15 114 13",5,H);
-  const wrap=s=>`<svg viewBox="0 0 200 206" aria-hidden="true">${s}</svg>`;
-  const base=el(73,189,25,12,F)+el(127,189,25,12,F)+wings+torso(puff*.8,G);
-  if(m===5) return wrap(base+soft("M91 177Q100 193 109 177Z",W,6)+
-    el(53,152,10,23,W,10)+el(147,152,10,23,W,-10)+tuft+fur(100,78,66,56,22,puff,H)+
-    [168,180,192].map(x=>`<circle cx="${x}" cy="34" r="3.6" fill="${F}"/>`).join(""));
+  // 毛筆尖瀏海：[外形, 沾墨範圍]
+  const UP=["M44 69C58 45 77 35 91 9C98 -1 104 -10 111 -8C118 -6 113 4 114 12C116 31 141 43 156 69Z","M50 -20H150V13Q136 21 122 14T100 14T76 16Q62 20 50 12Z"];
+  const FLOP=["M44 69C60 43 72 11 104 8C129 5 149 19 153 37C154 46 144 49 139 43C136 41 141 50 156 69Z","M175 -10V62H141Q131 50 136 39T130 20T133 -10Z"];
+  const SPLIT=["M46 60C62 46 54 27 46 14C43 6 51 0 58 6C68 14 74 26 83 25C91 24 91 4 97 -6C100 -12 108 -11 109 -4C111 6 111 25 119 25C128 25 134 14 144 6C151 1 158 8 155 15C148 28 138 46 154 60Z","M30 -30H170V22Q152 12 138 16T100 7T62 16T30 22Z"];
+  const [qd,qi]=[UP,UP,FLOP,FLOP,SPLIT,FLOP][m];
+  const quiff=`<clipPath id="${id}"><path d="${qd}"/></clipPath><path d="${qd}" fill="${H}"/><path d="${qi}" fill="${K}" clip-path="url(#${id})"/>`;
+  // 翅膀：鰭狀，末端沾墨。a 是右翅角度（0=水平向外，負值往上舉），左翅鏡射
+  const flip=`<clipPath id="${id}w"><path d="M0 -12.5C16 -15 40 -12 43 0C43 11 16 14 0 12.5C-10 12 -10 -12 0 -12.5Z"/></clipPath>`;
+  const fin=(t,a,k=1)=>`<g transform="${t} rotate(${a}) scale(${k} 1)"><g clip-path="url(#${id}w)"><rect x="-10" y="-20" width="60" height="40" fill="${W}"/><path d="M29 -20Q24 -10 29 -3T28 20H50V-20Z" fill="${K}"/></g></g>`;
+  const wings=(y,a)=>flip+fin(`translate(159 ${y})`,a)+fin(`translate(41 ${y}) scale(-1 1)`,a);
+  const back=[wings(126,-48),wings(126,62),wings(126,62),flip,wings(130,28),wings(126,62)][m];
+  const puff=[0,0,0,7,14,11][m];
+  const wrap=s=>`<svg viewBox="0 -14 200 220" aria-hidden="true">${s}</svg>`;
+  const base=el(70,194,26,11,F)+el(130,194,26,11,F)+back+quiff+body(puff);
+  if(m===5) return wrap(base+soft("M90 176Q100 190 110 176Z",W,7)+[170,182,194].map(x=>`<circle cx="${x}" cy="16" r="3.8" fill="${B}"/>`).join(""));
+  const front=`<path d="M100 75C91 75 90 57 73 57C56 57 47 75 46 97C45 116 42 132 44 150C46 168 70 178 100 178C130 178 154 168 156 150C158 132 155 116 154 97C153 75 144 57 127 57C110 57 109 75 100 75Z" fill="#fff"/>`;
   let eyes="";
-  [[74,1],[126,-1]].forEach(([x,s])=>{
-    if(m===0) eyes+=line(`M${x-11} 89Q${x} 73 ${x+11} 89`,4.4);
-    else if(m===1) eyes+=el(x,87,6.5,8,K);
-    else if(m===2) eyes+=soft(`M${x-2.5} 84A8.5 8.5 0 0 0 ${x+14.5} 84Z`,K,3)+line(`M${x-12} 83H${x+17}`,3.6);
-    else if(m===3) eyes+=soft(`M${x-8.5} 87A8.5 8.5 0 0 0 ${x+8.5} 87Z`,K,3)+line(`M${x-14} 86H${x+14}`,3.6)+line(`M${x-13*s} 68L${x+9*s} 74`,4.4);
-    else eyes+=soft(`M${x-8.5*s} 81A8.6 8.6 0 0 ${s>0?0:1} ${x+7.5*s} 90Z`,K,3)+line(`M${x-15*s} 76.5L${x+14*s} 92`,4.8);
+  [[71,1],[129,-1]].forEach(([x,s])=>{
+    if(m===0) eyes+=line(`M${x-11} 101Q${x} 85 ${x+11} 101`,5.5);
+    else if(m===1) eyes+=el(x,98,7,8.5,K);
+    else if(m===2) eyes+=soft(`M${x-2.5} 97A8.5 8.5 0 0 0 ${x+14.5} 97Z`,K,3)+line(`M${x-11} 96H${x+17}`,4.5);
+    else if(m===3) eyes+=soft(`M${x-8.5} 99A8.5 8.5 0 0 0 ${x+8.5} 99Z`,K,3)+line(`M${x-14} 98H${x+14}`,4.5)+line(`M${x-13*s} 79L${x+10*s} 86`,5.5);
+    else eyes+=soft(`M${x-8.5*s} 94A8.6 8.6 0 0 ${s>0?0:1} ${x+7.5*s} 103Z`,K,3)+line(`M${x-15*s} 88L${x+14*s} 104`,6);
   });
-  const beak = m===0
-    ? soft("M93 97.5Q100 92 107 97.5Q106 108 100 108Q94 108 93 97.5Z",B,4)+soft("M97 101Q100 102 103 101Q102.5 105 100 105Q97.5 105 97 101Z","#c4584a",2.5)
-    : m===1 ? soft("M94.5 98Q100 93 105.5 98Q100 103.5 94.5 98Z",B,5)
-    : soft("M94.5 101.5Q95 94.5 100 94.5Q105 94.5 105.5 101.5Q100 97.5 94.5 101.5Z",B,5);
-  const ck=["#f8bcae","#fad0c4","#fbdccf","#fbdccf","#f08e7a"][m], cr=[9,8,10,9,10][m];
-  const extra = m!==4 ? "" :
-    line("M171 22q6 1 6 -6M189 22q-6 1 -6 -6M171 30q6 -1 6 6M189 30q-6 -1 -6 6",3.6,"#e2604a")+
-    `<g transform="translate(32 196) rotate(-80)">${soft("M-1.5 -13Q0 -17 1.5 -13V9H-1.5Z","#a9713c",3.5)}</g><g transform="translate(165 197) rotate(78)"><rect x="-3" y="-14" width="6" height="24" rx="3" fill="#a9713c"/>${soft("M-3.5 -13Q-5 -23 0 -29Q5 -23 3.5 -13Z",K,4)}</g>`;
-  return wrap(base+fur(100,150,36,26,16,puff&&5,L)+tuft+fur(100,78,66,56,22,puff,H)+
-    `<path d="M100 73C92 73 89 52 70 52C55 52 45 62 45 78A55 45 0 0 0 155 78C155 62 145 52 130 52C111 52 108 73 100 73Z" fill="#fff"/>`+el(64,102,cr,cr*.72,ck)+el(136,102,cr,cr*.72,ck)+eyes+beak+extra);
+  const beak = m===0 ? soft("M92 108Q100 102 108 108Q107 121 100 121Q93 121 92 108Z",B,4)+soft("M96.5 112Q100 113 103.5 112Q103 117.5 100 117.5Q97 117.5 96.5 112Z",R,2.5)
+    : m===1 ? soft("M94 109.5Q100 104.5 106 109.5Q100 115.5 94 109.5Z",B,5)
+    : soft("M93.5 114.5Q94.5 106 100 106Q105.5 106 106.5 114.5Q100 110 93.5 114.5Z",B,5);
+  const ck=["#f6a898","#f9c6b9","#f9c6b9","#f9c6b9","#ee7d67"][m];
+  const cheeks=el(60,115,9,6.8,ck)+el(140,115,9,6.8,ck);
+  // 花丸：日本老師批改作業的「很棒」記號，今天練完才會出現
+  const maru = m!==0 ? "" : `<g transform="rotate(-8 100 150)">`+line("M100 150C100 146 105 146 105 150.5C105 156 96 156.5 95 150C94 142 107 140 110 149C112 159 100 164 92 158",3.4,R)+line("M"+Array.from({length:9},(_,i)=>{ const a=i*Math.PI/4; return (i?"A6.4 6.4 0 0 1 ":"")+(100+14*Math.cos(a)).toFixed(1)+" "+(150+14*Math.sin(a)).toFixed(1); }).join("")+"Z",3.4,R)+`</g>`;
+  const arms = m!==3 ? "" : fin("translate(40 134) scale(-1 1)",172,1.62)+fin("translate(160 134)",168,1.62);
+  const extra = m!==4 ? "" : line("M173 26q6 1 6 -6M191 26q-6 1 -6 -6M173 34q6 -1 6 6M191 34q-6 -1 -6 6",4,R);
+  return wrap(base+front+cheeks+eyes+beak+maru+arms+extra);
 }
 
 const penDemo = (()=>{ const v=new URLSearchParams(location.search).get("penguin"); return /^[0-5]$/.test(v||"") ? +v : null; })();
