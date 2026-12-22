@@ -359,7 +359,7 @@
     </div>
   </section>
 
-  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v3.6</footer>
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v3.7</footer>
 </div>
 
 <script>
@@ -2189,7 +2189,7 @@ function penSVG(m){
   const base=back+body(puff);
   // 朱紅腰帶：道場的標誌，每個心情都繫著；兩側貼齊身體輪廓
   const band=soft("M33 147Q100 165 167 147C167 156 164 164 160 170Q100 187 40 170C36 164 33 156 33 147Z",R,3);
-  const belt=band+line("M96 176L85 194M104 176L116 192",11,R)+soft("M91 160H109V178H91Z","#c92f2a",6);
+  const belt=band+soft("M120 158L135 155.5L139 178L124 181Z","#c92f2a",8); // 結和帶子合成一片，偏一側，收在身體範圍內不壓到腳
   // 不理你：背對著坐下，只看得到背影
   if(m===5) return wrap(
     `<ellipse cx="44" cy="195" rx="20" ry="9" fill="${F}"/><ellipse cx="156" cy="195" rx="20" ry="9" fill="${F}"/>`+
