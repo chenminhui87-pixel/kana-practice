@@ -359,7 +359,7 @@
     </div>
   </section>
 
-  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v3.4</footer>
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v3.5</footer>
 </div>
 
 <script>
@@ -2186,14 +2186,14 @@ function penSVG(m){
   const wrap=s=>`<svg viewBox="0 12 200 194" aria-hidden="true">${s}</svg>`;
   const feet=el(70,194,26,11,F)+el(130,194,26,11,F);
   const base=back+body(puff);
-  // 不理你：背對著側躺，一隻手撐頭，另一隻手擱在身上
+  // 朱紅腰帶：道場的標誌，每個心情都繫著；兩側貼齊身體輪廓
+  const band=soft("M33 147Q100 165 167 147C167 156 164 164 160 170Q100 187 40 170C36 164 33 156 33 147Z",R,3);
+  const belt=band+line("M96 176L85 194M104 176L116 192",11,R)+soft("M91 160H109V178H91Z","#c92f2a",6);
+  // 不理你：背對著坐下，只看得到背影
   if(m===5) return wrap(
-    `<ellipse cx="183" cy="168" rx="9.5" ry="18" fill="${F}" transform="rotate(16 183 168)"/><ellipse cx="175" cy="190" rx="19" ry="9.5" fill="${F}" transform="rotate(-8 175 190)"/>`+
-    soft("M22 104Q8 106 9 113Q12 119 24 118Z",B,5)+line("M86 189L27 190L38 144",18,W)+
-    `<path d="M62 60C92 60 106 83 118 99C126 109 138 111 148 117C168 128 178 146 176 166C174 187 160 199 140 199L90 199C74 199 75 184 73 173C70 160 64 155 54 154C31 151 15 131 15 107C15 80 36 60 62 60Z" fill="${H}"/>`+
-    line("M131 114Q146 152 133 191",12,R)+
-    fin("translate(108 134)",22,1.25)+
-    [116,130,144].map(x=>`<circle cx="${x}" cy="66" r="4" fill="${H}"/>`).join(""));
+    `<ellipse cx="44" cy="195" rx="20" ry="9" fill="${F}"/><ellipse cx="156" cy="195" rx="20" ry="9" fill="${F}"/>`+
+    `<g transform="translate(0 12)">${wings(124,66)+body(0)+band}</g>`+soft("M91 191Q100 180 109 191Q100 201 91 191Z",W,6)+
+    [84,100,116].map(x=>`<circle cx="${x}" cy="24" r="4.5" fill="${H}"/>`).join(""));
   const front=`<path d="M100 75C91 75 90 57 73 57C56 57 47 75 46 97C45 116 42 132 44 150C46 168 70 178 100 178C130 178 154 168 156 150C158 132 155 116 154 97C153 75 144 57 127 57C110 57 109 75 100 75Z" fill="#fff"/>`;
   // 情緒只靠眼型：不畫眉毛、不畫腮紅
   let eyes="";
@@ -2207,11 +2207,9 @@ function penSVG(m){
   const beak = m===0 ? soft("M92 108Q100 102 108 108Q107 121 100 121Q93 121 92 108Z",B,4)+soft("M96.5 112Q100 113 103.5 112Q103 117.5 100 117.5Q97 117.5 96.5 112Z",R,2.5)
     : m===1 ? soft("M95 110Q102 104 109 110Q109 119 102 119Q95 119 95 110Z",B,4)+el(102,113.5,3.4,3,"#a8301f")
     : soft("M93.5 114.5Q94.5 106 100 106Q105.5 106 106.5 114.5Q100 110 93.5 114.5Z",B,5);
-  // 朱紅腰帶：道場的標誌，每個心情都繫著
-  const belt=line("M36 160Q100 178 164 160",13,R)+line("M97 171L88 187M103 171L113 185",8.5,R)+soft("M94 164H106V175H94Z","#c92f2a",5);
   // 花丸：日本老師批改作業的「很棒」記號，今天練完才會出現
-  const maru = m!==0 ? "" : `<g transform="translate(100 140) rotate(-8) scale(.78) translate(-100 -150)">`+line("M100 150C100 146 105 146 105 150.5C105 156 96 156.5 95 150C94 142 107 140 110 149C112 159 100 164 92 158",3.4,R)+line("M"+Array.from({length:9},(_,i)=>{ const a=i*Math.PI/4; return (i?"A6.4 6.4 0 0 1 ":"")+(100+14*Math.cos(a)).toFixed(1)+" "+(150+14*Math.sin(a)).toFixed(1); }).join("")+"Z",3.4,R)+`</g>`;
-  const arms = m===1 ? fin("translate(42 130) scale(-1 1)",143,1.5)+fin("translate(158 130)",143,1.5) : m!==3 ? "" : fin("translate(40 134) scale(-1 1)",172,1.62)+fin("translate(160 134)",168,1.62);
+  const maru = m!==0 ? "" : `<g transform="translate(100 138) rotate(-8) scale(.74) translate(-100 -150)">`+line("M100 150C100 146 105 146 105 150.5C105 156 96 156.5 95 150C94 142 107 140 110 149C112 159 100 164 92 158",3.4,R)+line("M"+Array.from({length:9},(_,i)=>{ const a=i*Math.PI/4; return (i?"A6.4 6.4 0 0 1 ":"")+(100+14*Math.cos(a)).toFixed(1)+" "+(150+14*Math.sin(a)).toFixed(1); }).join("")+"Z",3.4,R)+`</g>`;
+  const arms = m===1 ? fin("translate(42 122) scale(-1 1)",147,1.45)+fin("translate(158 122)",147,1.45) : m!==3 ? "" : fin("translate(40 129) scale(-1 1)",172,1.62)+fin("translate(160 129)",168,1.62);
   const extra = m===1 ? soft("M172 48Q165 58 165 62A7 7 0 0 0 179 62Q179 58 172 48Z","#4cc3ff",2) : m!==4 ? "" : line("M173 26q6 1 6 -6M191 26q-6 1 -6 -6M173 34q6 -1 6 6M191 34q-6 -1 -6 6",4,R);
   const all=base+front+eyes+beak+belt+maru+arms;
   return wrap((m===1 ? feet+`<g transform="rotate(5 100 190)">${all}</g>` : feet+all)+extra);
