@@ -359,7 +359,7 @@
     </div>
   </section>
 
-  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v3.1</footer>
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v3.2</footer>
 </div>
 
 <script>
@@ -2155,12 +2155,11 @@ const PEN_LINES = [
 const PEN_HELLO = [["はじめまして","我是ペン師範。一天寫一個單字就好，我不會生氣的。應該。"]];
 
 /* 造型規範
-   三個記憶點：兩根呆毛、沾墨的翅膀尖（教寫字沾到的）、練完才有的花丸。
+   三個記憶點：兩根呆毛、藍紫配橘黃的固定配色（任何心情都不變色）、練完才有的花丸。
    規則：所有轉角都要圓；頭身是同一個輪廓；白色正面與輪廓等距；平靜時順毛，生氣才炸毛。 */
-let penUid = 0;
 function penSVG(m){
-  const H="#5d6078", W="#767a95", F="#8f93aa", B="#4a4c5e", K="#2b2833", R="#e2604a";
-  const id="pen"+(++penUid);
+  const H="#4f46e5", W="#7c74f7"; // 所有心情同一套顏色，情緒只靠表情、毛和姿勢
+  const F="#ffb020", B="#ff9d0a", K="#241f45", R="#f0443e";
   const line=(d,w=5,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const el=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
   const soft=(d,f,w=4)=>`<path d="${d}" fill="${f}" stroke="${f}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -2182,34 +2181,42 @@ function penSVG(m){
   // 呆毛：平靜時翹著、鬧彆扭時垂下、暴怒時豎起
   const hair=["M97 38Q91 21 101 13M105 38Q109 24 119 20","M97 38Q91 21 101 13M105 38Q109 24 119 20","M97 38C94 19 79 18 76 29M104 38C107 19 123 18 127 30","M97 34C94 12 79 11 76 21M104 34C107 12 123 11 127 22","M88 32Q83 16 74 11M100 30V6M112 32Q117 16 126 11","M97 32C94 9 79 8 76 18M104 32C107 9 123 8 127 19"][m];
   const quiff=line(hair,6.5,H);
-  // 翅膀：鰭狀，末端沾墨。a 是右翅角度（0=水平向外，負值往上舉），左翅鏡射
-  const flip=`<clipPath id="${id}w"><path d="M0 -12.5C16 -15 40 -12 43 0C43 11 16 14 0 12.5C-10 12 -10 -12 0 -12.5Z"/></clipPath>`;
-  const fin=(t,a,k=1)=>`<g transform="${t} rotate(${a}) scale(${k} 1)"><g clip-path="url(#${id}w)"><rect x="-10" y="-20" width="60" height="40" fill="${W}"/><path d="M29 -20Q24 -10 29 -3T28 20H50V-20Z" fill="${K}"/></g></g>`;
-  const wings=(y,a)=>flip+fin(`translate(159 ${y})`,a)+fin(`translate(41 ${y}) scale(-1 1)`,a);
-  const back=[wings(126,-48),wings(126,62),wings(126,62),flip,wings(130,28),wings(126,62)][m];
-  const puff=[0,0,0,7,14,11][m];
+  // 翅膀：鰭狀。a 是右翅角度（0=水平向外，負值往上舉），左翅鏡射
+  const fin=(t,a,k=1)=>`<path transform="${t} rotate(${a}) scale(${k} 1)" d="M0 -12.5C16 -15 40 -12 43 0C43 11 16 14 0 12.5C-10 12 -10 -12 0 -12.5Z" fill="${W}"/>`;
+  const wings=(y,a)=>fin(`translate(159 ${y})`,a)+fin(`translate(41 ${y}) scale(-1 1)`,a);
+  const back=[wings(126,-48),"",wings(126,62),"",wings(130,28),wings(126,62)][m];
+  const puff=[0,0,0,7,14,0][m];
   const wrap=s=>`<svg viewBox="0 2 200 204" aria-hidden="true">${s}</svg>`;
-  const base=el(70,194,26,11,F)+el(130,194,26,11,F)+back+quiff+body(puff);
-  if(m===5) return wrap(base+soft("M90 176Q100 190 110 176Z",W,7)+[170,182,194].map(x=>`<circle cx="${x}" cy="16" r="3.8" fill="${B}"/>`).join(""));
+  const feet=el(70,194,26,11,F)+el(130,194,26,11,F);
+  const base=back+quiff+body(puff);
+  // 不理你：背對著側躺，一隻手撐頭，另一隻手擱在身上
+  if(m===5) return wrap(
+    `<ellipse cx="183" cy="168" rx="9.5" ry="18" fill="${F}" transform="rotate(16 183 168)"/><ellipse cx="175" cy="190" rx="19" ry="9.5" fill="${F}" transform="rotate(-8 175 190)"/>`+
+    line("M74 188L24 190L36 140",17,W)+
+    line("M42 82C36 66 21 67 18 78M51 78C51 61 38 54 29 60",6.5,H)+
+    `<path d="M58 74C82 74 92 90 105 104C115 115 130 116 144 121C168 130 181 146 179 167C177 187 162 199 142 199L78 199C62 199 64 180 62 168C60 156 56 151 48 149C29 145 18 130 18 112C18 90 35 74 58 74Z" fill="${H}"/>`+
+    fin("translate(96 132)",20,1.4)+
+    [88,102,116].map(x=>`<circle cx="${x}" cy="70" r="4" fill="${H}"/>`).join(""));
   const front=`<path d="M100 75C91 75 90 57 73 57C56 57 47 75 46 97C45 116 42 132 44 150C46 168 70 178 100 178C130 178 154 168 156 150C158 132 155 116 154 97C153 75 144 57 127 57C110 57 109 75 100 75Z" fill="#fff"/>`;
   let eyes="";
   [[71,1],[129,-1]].forEach(([x,s])=>{
     if(m===0) eyes+=line(`M${x-11} 101Q${x} 85 ${x+11} 101`,5.5);
-    else if(m===1) eyes+=el(x,98,7,8.5,K);
+    else if(m===1) eyes+=el(x+3,97,7.5,9.5,K)+line(`M${x-11*s} 81Q${x+1*s} 72 ${x+10*s} 71`,5);
     else if(m===2) eyes+=soft(`M${x-2.5} 97A8.5 8.5 0 0 0 ${x+14.5} 97Z`,K,3)+line(`M${x-11} 96H${x+17}`,4.5);
     else if(m===3) eyes+=soft(`M${x-8.5} 99A8.5 8.5 0 0 0 ${x+8.5} 99Z`,K,3)+line(`M${x-14} 98H${x+14}`,4.5)+line(`M${x-13*s} 79L${x+10*s} 86`,5.5);
     else eyes+=soft(`M${x-8.5*s} 94A8.6 8.6 0 0 ${s>0?0:1} ${x+7.5*s} 103Z`,K,3)+line(`M${x-15*s} 88L${x+14*s} 104`,6);
   });
   const beak = m===0 ? soft("M92 108Q100 102 108 108Q107 121 100 121Q93 121 92 108Z",B,4)+soft("M96.5 112Q100 113 103.5 112Q103 117.5 100 117.5Q97 117.5 96.5 112Z",R,2.5)
-    : m===1 ? soft("M94 109.5Q100 104.5 106 109.5Q100 115.5 94 109.5Z",B,5)
+    : m===1 ? soft("M95 110Q102 104 109 110Q109 119 102 119Q95 119 95 110Z",B,4)+el(102,113.5,3.4,3,"#a8301f")
     : soft("M93.5 114.5Q94.5 106 100 106Q105.5 106 106.5 114.5Q100 110 93.5 114.5Z",B,5);
-  const ck=["#f6a898","#f9c6b9","#f9c6b9","#f9c6b9","#ee7d67"][m];
+  const ck=["#ff8fa3","#ff9fb0","#ffb3c0","#ffb3c0","#ff5d6c"][m];
   const cheeks=el(60,115,9,6.8,ck)+el(140,115,9,6.8,ck);
   // 花丸：日本老師批改作業的「很棒」記號，今天練完才會出現
   const maru = m!==0 ? "" : `<g transform="rotate(-8 100 150)">`+line("M100 150C100 146 105 146 105 150.5C105 156 96 156.5 95 150C94 142 107 140 110 149C112 159 100 164 92 158",3.4,R)+line("M"+Array.from({length:9},(_,i)=>{ const a=i*Math.PI/4; return (i?"A6.4 6.4 0 0 1 ":"")+(100+14*Math.cos(a)).toFixed(1)+" "+(150+14*Math.sin(a)).toFixed(1); }).join("")+"Z",3.4,R)+`</g>`;
-  const arms = m!==3 ? "" : fin("translate(40 134) scale(-1 1)",172,1.62)+fin("translate(160 134)",168,1.62);
-  const extra = m!==4 ? "" : line("M173 26q6 1 6 -6M191 26q-6 1 -6 -6M173 34q6 -1 6 6M191 34q-6 -1 -6 6",4,R);
-  return wrap(base+front+cheeks+eyes+beak+maru+arms+extra);
+  const arms = m===1 ? fin("translate(42 130) scale(-1 1)",143,1.5)+fin("translate(158 130)",143,1.5) : m!==3 ? "" : fin("translate(40 134) scale(-1 1)",172,1.62)+fin("translate(160 134)",168,1.62);
+  const extra = m===1 ? soft("M172 48Q165 58 165 62A7 7 0 0 0 179 62Q179 58 172 48Z","#4cc3ff",2) : m!==4 ? "" : line("M173 26q6 1 6 -6M191 26q-6 1 -6 -6M173 34q6 -1 6 6M191 34q-6 -1 -6 6",4,R);
+  const all=base+front+cheeks+eyes+beak+maru+arms;
+  return wrap((m===1 ? feet+`<g transform="rotate(5 100 190)">${all}</g>` : feet+all)+extra);
 }
 
 const penDemo = (()=>{ const v=new URLSearchParams(location.search).get("penguin"); return /^[0-5]$/.test(v||"") ? +v : null; })();
