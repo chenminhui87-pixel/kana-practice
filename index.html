@@ -246,6 +246,26 @@
   .size-ctl input[type=range]{
     width:120px;accent-color:var(--vermilion);cursor:pointer;
   }
+
+  /* ---- ペン師範（情勒企鵝）---- */
+  .pen{display:flex;align-items:center;justify-content:center;gap:18px;max-width:560px;margin:4px auto 0}
+  .pen-btn{appearance:none;border:0;background:none;padding:0;cursor:pointer;flex:0 0 auto;width:150px;border-radius:20px;-webkit-tap-highlight-color:transparent}
+  .pen-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .pen svg,.pen-toast svg{display:block;width:100%;height:auto}
+  .pen-bubble{position:relative;flex:1;background:#fffdf7;border:2px solid var(--ink);border-radius:16px;padding:14px 18px;min-height:112px}
+  .pen-bubble::before{content:"";position:absolute;left:-9px;top:50%;width:14px;height:14px;background:#fffdf7;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-50%) rotate(45deg)}
+  .pen-ja{font-size:22px;font-weight:800;line-height:1.35}
+  .pen-zh{font-size:15px;line-height:1.6}
+  .pen-streak{font-size:13px;font-weight:700;color:#7a6f5d;margin-top:6px}
+  .pen-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,160%);display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:18px;padding:8px 20px 8px 12px;font-size:15px;font-weight:700;white-space:nowrap;visibility:hidden;transition:transform .35s,visibility .35s;z-index:20;pointer-events:none}
+  .pen-toast.show{transform:translate(-50%,0);visibility:visible}
+  .pen-toast span:first-child{width:52px}
+  .pen-hop{animation:penhop .5s ease-out 2}
+  .pen-shake{animation:penshake .35s linear 2}
+  @keyframes penhop{40%{transform:translateY(-14px)}}
+  @keyframes penshake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  @media(max-width:480px){.pen{gap:14px}.pen-btn{width:112px}.pen-bubble{padding:12px 14px}.pen-ja{font-size:19px}.pen-zh{font-size:14px}}
+  @media(prefers-reduced-motion:reduce){.pen-hop,.pen-shake{animation:none}.pen-toast{transition:none}}
 </style>
 </head>
 <body>
@@ -255,6 +275,15 @@
     <h1>假名<span class="jp">練習所</span></h1>
     <p class="subtitle">看著描、動手寫、玩填空 — 用好記又有梗的單字記住每個假名</p>
   </header>
+
+  <section class="pen" aria-label="ペン師範">
+    <button class="pen-btn" id="penBtn" aria-label="點一下，聽ペン師範再說一句"></button>
+    <div class="pen-bubble">
+      <div aria-live="polite"><p class="pen-ja" id="penJa" lang="ja"></p><p class="pen-zh" id="penZh"></p></div>
+      <p class="pen-streak" id="penStreak"></p>
+    </div>
+  </section>
+  <div class="pen-toast" id="penToast" role="status"><span id="penToastArt"></span><span id="penToastText"></span></div>
 
   <div class="tabs" id="modeTabs">
     <button class="tab active" data-mode="write">✍️ 手寫練習</button>
@@ -330,7 +359,7 @@
     </div>
   </section>
 
-  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v1.1</footer>
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v1.2</footer>
 </div>
 
 <script>
@@ -1944,7 +1973,11 @@ function setupCanvas(cv){
     redraw(cv);
     e.preventDefault();
   };
-  const end = ()=>{ cur = null; };
+  const end = ()=>{
+    if(!cur) return;
+    cur = null;
+    if(canvases.every(c=>c._strokes.length)) markPractice(); // 每格都下筆才算練完一個單字
+  };
 
   // Pointer Events 一次涵蓋滑鼠／觸控／觸控筆
   cv.addEventListener("pointerdown", start);
@@ -2075,6 +2108,7 @@ function newQuestion(){
 function answerQ(btn, chosen, answer){
   if(qAnswered) return;
   qAnswered=true;
+  markPractice();
   const btns=[...$("qOptions").children];
   btns.forEach(b=>b.disabled=true);
   if(chosen===answer){
@@ -2105,6 +2139,108 @@ function answerQ(btn, chosen, answer){
     $("qNextBtn").onclick=newQuestion;
   }
 }
+
+/* ============ ペン師範：幾天沒練，臉就多臭 ============
+   心情 0 開心(今天有練) 1 等待 2 鬧彆扭(缺1天) 3 臭臉(缺2天) 4 生氣(缺3-4天) 5 背對你(缺5天以上)
+   預覽任一表情：網址加 ?penguin=0~5（不會寫入紀錄） */
+const PEN_KEY = "kana-pen";
+const PEN_LINES = [
+  [["やったね！","今天有練。我就知道你還是在乎我的。"],["えらい！","很棒。之前那張臉不是針對你。"],["また明日","明天也會來吧？我只是問問。"]],
+  [["まだ？","今天還沒練喔。沒事，我站著等就好。"],["待ってるよ","墨都磨好了，你慢慢來。"],["ひま？","有空滑手機，應該也有空寫一個字吧。"]],
+  [["ふーん","昨天沒來啊。沒關係，我也沒有很在意。"],["べつに","沒怎樣。我說了，沒怎樣。"]],
+  [["へえ…","{n} 天沒來了。あ 跟 お 還分得出來嗎？"],["忙しいんだ","很忙嘛，忙到一個假名都寫不了。"]],
+  [["もういい","{n} 天了。筆我折斷了，反正也沒人用。"],["うそつき","是誰說要把五十音學起來的？"]],
+  [["……","{n} 天了。我不想轉過去看你。"],["だれ？","請問你是哪位？"]],
+];
+const PEN_HELLO = [["はじめまして","我是ペン師範。一天寫一個單字就好，我不會生氣的。應該。"]];
+
+function penSVG(m){
+  const N="#3b4a7a", D="#2c385f", C="#fdf1d6", G="#e0a72e", R="#d4502e", K="#2b2724";
+  const line=(d,w=5,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const wing=d=>`<path d="${d}" fill="${D}"/>`;
+  const brush=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-4" y="-46" width="8" height="58" rx="3" fill="#a9713c"/><rect x="-5" y="-52" width="10" height="8" fill="${G}"/><path d="M-6 -52Q-8 -66 0 -78Q8 -66 6 -52Z" fill="${K}"/></g>`;
+  const feet=`<ellipse cx="78" cy="203" rx="20" ry="8" fill="${G}"/><ellipse cx="122" cy="203" rx="20" ry="8" fill="${G}"/>`;
+  const body=`<path d="M100 28C146 28 160 72 164 122C168 172 146 202 100 202C54 202 32 172 36 122C40 72 54 28 100 28Z" fill="${N}"/>`;
+  const wrap=s=>`<svg viewBox="0 0 200 214" aria-hidden="true">${s}</svg>`;
+  if(m===5) return wrap(
+    feet+body+`<path d="M86 196L100 212L114 196Z" fill="${D}"/>`+
+    wing("M42 108Q22 142 40 170Q54 150 52 112Z")+wing("M158 108Q178 142 160 170Q146 150 148 112Z")+
+    `<path d="M49 66Q100 80 151 66L154 82Q100 96 46 82Z" fill="${R}"/><path d="M100 80L82 118L95 114L101 124L108 82Z" fill="#b43f22"/><path d="M102 80L122 112L110 112L108 122L98 84Z" fill="${R}"/><circle cx="101" cy="82" r="9" fill="${R}"/>`+
+    [160,174,188].map(x=>`<circle cx="${x}" cy="40" r="4" fill="#7a6f5d"/>`).join(""));
+  const eye=(x,look,lid)=>`<circle cx="${x}" cy="98" r="15" fill="#fff"/><circle cx="${x+look}" cy="${m===4?99:100}" r="${m===4?4.5:7.5}" fill="${K}"/>`+
+    (m===1?`<circle cx="${x+look+2.5}" cy="97" r="2.5" fill="#fff"/>`:"")+
+    (lid?`<path d="M${x-16} ${98-16+lid}V80H${x+16}V${98-16+lid}Z" fill="${C}"/>`+line(`M${x-14} ${98-16+lid}H${x+14}`,3.5):"");
+  const eyes = m===0 ? line("M66 101Q78 84 90 101",5.5)+line("M110 101Q122 84 134 101",5.5)
+    : m===1 ? eye(78,0,0)+eye(122,0,0)
+    : m===2 ? eye(78,7,12)+eye(122,7,12)
+    : m===3 ? eye(78,0,16)+eye(122,0,16)
+    : eye(78,3,7)+eye(122,-3,7);
+  const brows = ["M64 80Q76 72 88 78M112 78Q124 72 136 80","M64 78L88 76M112 76L136 78","M64 83L89 79M111 74L136 80","M62 77L91 87M109 87L138 77","M60 70L93 89M107 89L140 70"][m];
+  const beak = [
+    `<path d="M84 114Q100 106 116 114Q112 134 100 134Q88 134 84 114Z" fill="${G}"/><path d="M90 117Q100 121 110 117Q107 129 100 129Q93 129 90 117Z" fill="#8f2f1b"/>`,
+    `<path d="M88 116Q100 106 112 116Q100 128 88 116Z" fill="${G}"/>`+line("M90 117H110",2.5,"#8a6112"),
+    `<path d="M92 118Q104 106 116 116Q106 127 92 118Z" fill="${G}"/>`+line("M95 119Q104 114 114 118",2.5,"#8a6112"),
+    `<path d="M84 122Q100 102 116 122Q100 119 84 122Z" fill="${G}"/>`,
+    `<path d="M80 128Q100 100 120 128Q100 121 80 128Z" fill="${G}"/>`+line("M86 124Q100 115 114 124",2.5,"#8a6112"),
+  ][m];
+  const cheek = m===0?`<circle cx="62" cy="116" r="8" fill="#f0a58f"/><circle cx="138" cy="116" r="8" fill="#f0a58f"/>`
+    : m===2?`<circle cx="66" cy="118" r="13" fill="#f6d3b4"/><circle cx="134" cy="118" r="13" fill="#f6d3b4"/>`
+    : m===4?`<circle cx="62" cy="117" r="10" fill="#e8795c"/><circle cx="138" cy="117" r="10" fill="#e8795c"/>`:"";
+  const arms = m===0 ? brush(178,84,14)+wing("M42 112Q10 96 12 72Q36 78 54 104Z")+wing("M158 112Q190 100 188 76Q164 80 146 104Z")
+    : m===1 ? brush(168,150,8)+wing("M42 112Q20 140 34 168Q52 150 54 114Z")+wing("M156 110Q184 132 176 156Q154 152 146 122Z")
+    : m===2 ? wing("M42 112Q20 140 34 168Q52 150 54 114Z")+wing("M158 112Q180 140 166 168Q148 150 146 114Z")
+    : m===3 ? wing("M40 122Q60 148 128 152Q134 164 120 168Q58 170 38 142Z")+wing("M160 122Q140 146 80 150Q70 160 82 166Q144 166 162 142Z")
+    : wing("M42 112Q14 122 26 152Q48 150 54 122Z")+wing("M158 112Q186 122 174 152Q152 150 146 122Z")+
+      `<g transform="translate(26 200) rotate(-80)"><rect x="-4" y="-16" width="8" height="28" fill="#a9713c"/><path d="M-4 -16l3 -6l2 5l3 -5v6Z" fill="#a9713c"/></g><g transform="translate(158 202) rotate(76)"><rect x="-4" y="-14" width="8" height="26" fill="#a9713c"/><path d="M-6 -14Q-8 -28 0 -38Q8 -28 6 -14Z" fill="${K}"/></g>`;
+  const extra = m===4 ? line("M16 34q8 2 8 -8M34 26q0 10 10 8M44 46q-10 0 -8 10M26 56q0 -10 -10 -8",4.5,R) : "";
+  const band=`<path d="M57 52Q100 66 143 52L149 68Q100 80 51 68Z" fill="${R}"/><path d="M148 58L172 48L166 60L176 68L150 68Z" fill="#b43f22"/><circle cx="100" cy="66" r="6.5" fill="#fff"/>`;
+  return wrap(feet+body+`<ellipse cx="100" cy="154" rx="46" ry="40" fill="${C}"/><circle cx="78" cy="100" r="28" fill="${C}"/><circle cx="122" cy="100" r="28" fill="${C}"/>`+
+    cheek+eyes+line(brows,m>2?7.5:6)+beak+band+arms+extra);
+}
+
+const penDemo = (()=>{ const v=new URLSearchParams(location.search).get("penguin"); return /^[0-5]$/.test(v||"") ? +v : null; })();
+let penMem = null, penLine = 0, penMood = null;
+function penLoad(){
+  try{ const d=JSON.parse(localStorage.getItem(PEN_KEY)); if(d && Number.isInteger(d.last)) return d; }catch(e){}
+  return penMem;
+}
+function penToday(){ const d=new Date(); return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); }
+function penState(){
+  if(penDemo!==null) return {mood:penDemo, missed:[0,0,1,2,3,5][penDemo], streak:penDemo<2?3:0};
+  const d=penLoad(); if(!d) return {mood:1, missed:0, streak:0, hello:true};
+  const gap=penToday()-d.last;
+  if(gap<=0) return {mood:0, missed:0, streak:d.streak};
+  const n=gap-1;
+  return {mood: n===0?1 : n===1?2 : n===2?3 : n<5?4 : 5, missed:n, streak:n===0?d.streak:0};
+}
+function renderPen(){
+  const s=penState(), set=s.hello?PEN_HELLO:PEN_LINES[s.mood], l=set[penLine%set.length];
+  if(penMood!==s.mood){ $("penBtn").innerHTML=penSVG(s.mood); penMood=s.mood; }
+  $("penJa").textContent=l[0];
+  $("penZh").textContent=l[1].replace("{n}",s.missed);
+  $("penStreak").textContent = s.mood===0 ? `連續 ${s.streak} 天，今天已完成`
+    : s.streak ? `連續 ${s.streak} 天，今天還沒練`
+    : s.hello ? "寫完一個單字，或答一題填空，就算今天有練"
+    : "紀錄斷了，寫個單字重來";
+}
+function penAnim(cls){ const el=$("penBtn").firstElementChild; el.classList.remove("pen-hop","pen-shake"); void el.getBoundingClientRect(); el.classList.add(cls); }
+let penToastTimer;
+function markPractice(){
+  if(penDemo!==null) return;
+  const d=penLoad(), t=penToday();
+  if(d && d.last>=t) return;
+  const broke = d && t-d.last>1;
+  penMem={last:t, streak:d && t-d.last===1 ? d.streak+1 : 1};
+  try{ localStorage.setItem(PEN_KEY,JSON.stringify(penMem)); }catch(e){}
+  penLine=0; renderPen(); penAnim("pen-hop");
+  $("penToastArt").innerHTML=penSVG(0);
+  $("penToastText").textContent = broke ? "哼，這次就原諒你" : `連續 ${penMem.streak} 天，今天已完成`;
+  $("penToast").classList.add("show");
+  clearTimeout(penToastTimer); penToastTimer=setTimeout(()=>$("penToast").classList.remove("show"),3000);
+}
+$("penBtn").addEventListener("click",()=>{ penLine++; renderPen(); penAnim(penMood>=2?"pen-shake":"pen-hop"); });
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) renderPen(); }); // 跨日回來時更新
+renderPen();
 
 /* ============ 初始化 ============ */
 $("qSpeak").addEventListener("click", e=>{
