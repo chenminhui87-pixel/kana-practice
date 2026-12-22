@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>假名練習所｜かな道場 — 日文五十音手寫練習</title>
+<meta name="description" content="免費線上日文五十音練習：手寫描摹、發音朗讀、填空遊戲，170 個好記單字涵蓋清音、濁音、拗音。">
+<meta name="theme-color" content="#d4502e">
+<meta property="og:title" content="假名練習所｜かな道場">
+<meta property="og:description" content="手寫描摹 × 發音朗讀 × 填空遊戲，用有梗的單字記住每個假名。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✍️</text></svg>">
+<style>
+  :root{
+    --ink:#2b2724;
+    --paper:#f7f3e9;
+    --paper-line:#e6ddc7;
+    --grid:#d8cbab;
+    --vermilion:#d4502e;
+    --vermilion-soft:#e8917a;
+    --seal:#c0392b;
+    --jade:#3a7d6e;
+    --gold:#c79a3a;
+    --shadow:rgba(43,39,36,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Hiragino Sans","Yu Gothic UI","PingFang TC","Microsoft JhengHei",sans-serif;
+    background:
+      repeating-linear-gradient(0deg,transparent,transparent 31px,var(--paper-line) 31px,var(--paper-line) 32px),
+      var(--paper);
+    color:var(--ink);
+    line-height:1.7;
+    min-height:100vh;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 18px 80px}
+
+  /* ---- Header ---- */
+  header{
+    text-align:center;
+    padding:46px 0 28px;
+    position:relative;
+  }
+  .seal{
+    display:inline-block;
+    background:var(--seal);
+    color:#fff;
+    font-weight:700;
+    letter-spacing:.35em;
+    padding:6px 14px 6px 18px;
+    border-radius:5px;
+    font-size:13px;
+    transform:rotate(-3deg);
+    box-shadow:2px 3px 0 rgba(192,57,43,.35);
+    margin-bottom:14px;
+  }
+  h1{
+    font-size:clamp(38px,8vw,62px);
+    font-weight:800;
+    letter-spacing:.08em;
+    line-height:1.1;
+  }
+  h1 .jp{color:var(--vermilion)}
+  .subtitle{margin-top:8px;font-size:15px;color:#8a7e6b;letter-spacing:.05em}
+
+  /* ---- Mode tabs ---- */
+  .tabs{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin:26px 0 8px;
+  }
+  .tab{
+    appearance:none;border:2px solid var(--ink);background:var(--paper);
+    color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;
+    padding:9px 20px;border-radius:30px;cursor:pointer;
+    transition:transform .12s,background .12s,color .12s;
+    box-shadow:2px 2px 0 var(--ink);
+  }
+  .tab:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+  .tab:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+  .tab.active{background:var(--ink);color:var(--paper)}
+  .tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  .toolbar{
+    display:flex;gap:14px;justify-content:center;align-items:center;
+    flex-wrap:wrap;margin:14px 0 30px;font-size:14px;color:#7a6f5d;
+  }
+  .toolbar label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+  .toolbar select{
+    font-family:inherit;font-size:14px;border:2px solid var(--grid);
+    background:#fff;border-radius:8px;padding:5px 10px;color:var(--ink);cursor:pointer;
+  }
+  .toolbar input[type=checkbox]{width:17px;height:17px;accent-color:var(--vermilion);cursor:pointer}
+
+  /* ---- Card ---- */
+  .card{
+    background:#fffdf7;
+    border:2px solid var(--ink);
+    border-radius:16px;
+    padding:26px 24px 30px;
+    box-shadow:6px 7px 0 var(--shadow);
+    margin-bottom:24px;
+  }
+
+  /* ---- Word display ---- */
+  .word-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+  .word-romaji{font-size:14px;color:var(--jade);font-weight:700;letter-spacing:.12em}
+  .word-meaning{font-size:22px;font-weight:800}
+  .word-meaning .en{font-size:14px;color:#9a8d78;font-weight:600;margin-left:8px}
+  .mnemonic{
+    background:var(--paper);
+    border-left:4px solid var(--gold);
+    padding:8px 14px;border-radius:0 8px 8px 0;
+    font-size:14.5px;color:#6b5f4d;margin:12px 0 22px;
+  }
+  .mnemonic b{color:var(--vermilion)}
+
+  /* ---- Speak button ---- */
+  .speak-btn{
+    appearance:none;font-family:inherit;font-size:14px;font-weight:700;
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--jade);color:#fff;border:2px solid var(--ink);
+    padding:6px 14px;border-radius:30px;cursor:pointer;
+    box-shadow:2px 2px 0 var(--ink);transition:transform .1s,box-shadow .1s;
+  }
+  .speak-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+  .speak-btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+  .speak-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .speak-btn.speaking{animation:ring .6s ease-in-out infinite}
+  .speak-btn:disabled{opacity:.4;cursor:not-allowed}
+  @keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+  .speak-note{font-size:12px;color:#b0a48f;text-align:center;margin-top:4px}
+
+  /* ---- Practice grid (原稿用紙) ---- */
+  .kana-row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+  .kana-cell{
+    display:flex;flex-direction:column;align-items:center;gap:7px;
+    -webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .gen-square{
+    --s:var(--cell, 200px);
+    width:var(--s);height:var(--s);position:relative;
+    background:#fff;border:2px solid var(--vermilion-soft);border-radius:6px;
+    box-shadow:inset 0 0 0 1px #fff;
+  }
+  .gen-square::before,.gen-square::after{
+    content:"";position:absolute;background:repeating-linear-gradient(var(--dir),var(--vermilion-soft) 0 5px,transparent 5px 11px);opacity:.55;
+  }
+  .gen-square::before{--dir:90deg;top:50%;left:6px;right:6px;height:1px;transform:translateY(-.5px)}
+  .gen-square::after{--dir:0deg;left:50%;top:6px;bottom:6px;width:1px;transform:translateX(-.5px)}
+  .ghost{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:calc(var(--s) * 0.62);color:rgba(212,80,46,.16);font-weight:400;pointer-events:none;
+    transition:opacity .2s;
+    -webkit-user-select:none;user-select:none;
+  }
+  .gen-square canvas{
+    position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;
+    touch-action:none;border-radius:4px;
+    -webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .cell-romaji{font-size:13px;color:#9a8d78;font-weight:700;letter-spacing:.08em}
+
+  .actions{display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+  .btn{
+    appearance:none;font-family:inherit;font-weight:700;font-size:15px;
+    padding:11px 24px;border-radius:30px;cursor:pointer;border:2px solid var(--ink);
+    transition:transform .12s,box-shadow .12s;box-shadow:3px 3px 0 var(--ink);
+  }
+  .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  .btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+  .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .btn-primary{background:var(--vermilion);color:#fff}
+  .btn-ghost{background:#fffdf7;color:var(--ink)}
+  .btn-sm{padding:8px 16px;font-size:14px}
+  .btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:3px 3px 0 var(--ink)}
+
+  /* ---- Word navigator ---- */
+  .nav-bar{
+    display:flex;align-items:center;justify-content:center;gap:12px;
+    flex-wrap:wrap;margin-bottom:18px;
+  }
+  .nav-jump{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:#7a6f5d;font-weight:700}
+  .nav-jump select{
+    font-family:inherit;font-size:14px;font-weight:700;border:2px solid var(--ink);
+    background:#fff;border-radius:8px;padding:6px 10px;color:var(--ink);cursor:pointer;
+    max-width:200px;box-shadow:2px 2px 0 var(--ink);
+  }
+  .nav-jump select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .nav-counter{font-size:13px;color:#9a8d78;font-weight:700;letter-spacing:.04em}
+
+  /* ---- Quiz mode ---- */
+  .quiz-prompt{text-align:center;margin-bottom:8px}
+  .quiz-q{font-size:15px;color:#8a7e6b;letter-spacing:.05em}
+  .quiz-display{
+    font-size:clamp(40px,9vw,58px);font-weight:800;text-align:center;
+    letter-spacing:.06em;margin:6px 0 4px;
+  }
+  .quiz-display .blank{
+    color:var(--vermilion);border-bottom:5px solid var(--vermilion);
+    padding:0 4px;animation:pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse{50%{opacity:.4}}
+  .quiz-hint{text-align:center;font-size:14px;color:var(--jade);font-weight:700;margin-bottom:22px}
+  .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;max-width:520px;margin:0 auto}
+  .opt{
+    appearance:none;font-family:inherit;font-size:34px;font-weight:700;
+    background:#fff;border:2px solid var(--ink);border-radius:12px;
+    padding:14px 0;cursor:pointer;color:var(--ink);
+    box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s;
+  }
+  .opt:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  .opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .opt.correct{background:var(--jade);color:#fff;border-color:var(--jade);box-shadow:3px 3px 0 #275a4f;animation:pop .3s}
+  .opt.wrong{background:var(--vermilion);color:#fff;border-color:var(--vermilion);box-shadow:3px 3px 0 #9c3a22}
+  .opt:disabled{cursor:default}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+  .feedback{text-align:center;font-size:17px;font-weight:800;min-height:30px;margin-top:20px}
+  .feedback.ok{color:var(--jade)}
+  .feedback.no{color:var(--vermilion)}
+  .score{text-align:center;font-size:14px;color:#8a7e6b;margin-top:6px}
+
+  .progress{
+    display:flex;align-items:center;justify-content:center;gap:12px;
+    margin-bottom:18px;font-size:13px;color:#9a8d78;font-weight:700;letter-spacing:.05em;
+  }
+  .progress .bar{flex:1;max-width:260px;height:8px;background:var(--paper-line);border-radius:99px;overflow:hidden}
+  .progress .bar i{display:block;height:100%;background:var(--vermilion);border-radius:99px;transition:width .3s}
+
+  footer{text-align:center;font-size:12.5px;color:#a99c87;margin-top:40px;letter-spacing:.05em}
+
+  @media(max-width:480px){
+    .gen-square{--s:var(--cell, 150px)}
+    .nav-jump select{max-width:150px}
+  }
+
+  /* ---- Size slider ---- */
+  .size-ctl{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#7a6f5d}
+  .size-ctl input[type=range]{
+    width:120px;accent-color:var(--vermilion);cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="seal">かな道場</div>
+    <h1>假名<span class="jp">練習所</span></h1>
+    <p class="subtitle">看著描、動手寫、玩填空 — 用好記又有梗的單字記住每個假名</p>
+  </header>
+
+  <div class="tabs" id="modeTabs">
+    <button class="tab active" data-mode="write">✍️ 手寫練習</button>
+    <button class="tab" data-mode="quiz">🎯 填空遊戲</button>
+  </div>
+
+  <div class="toolbar">
+    <label>字典：
+      <select id="scriptSel">
+        <option value="hira">平假名 ひらがな</option>
+        <option value="kata">片假名 カタカナ</option>
+      </select>
+    </label>
+    <label id="ghostWrap"><input type="checkbox" id="ghostChk" checked> 顯示描寫範本</label>
+    <span class="size-ctl" id="sizeWrap">
+      格子大小
+      <input type="range" id="sizeRange" min="120" max="320" step="10" value="200" aria-label="調整手寫格子大小">
+      <span id="sizeVal">200</span>
+    </span>
+  </div>
+
+  <!-- WRITE MODE -->
+  <section id="writeView">
+    <div class="nav-bar">
+      <button class="btn btn-ghost btn-sm" id="prevWordBtn">← 上一個</button>
+      <span class="nav-jump">
+        跳到
+        <select id="wJump" aria-label="跳到指定單字"></select>
+      </span>
+      <button class="btn btn-ghost btn-sm" id="nextNavBtn">下一個 →</button>
+    </div>
+    <div class="card">
+      <div class="word-head">
+        <span class="word-romaji" id="wRomaji"></span>
+        <span class="word-meaning" id="wMeaning"></span>
+      </div>
+      <div style="display:flex;justify-content:center;margin:10px 0 4px">
+        <button class="speak-btn" id="wSpeak">🔊 播放發音</button>
+      </div>
+      <div class="speak-note" id="speakStatus"></div>
+      <div class="mnemonic" id="wMnemonic"></div>
+      <div class="kana-row" id="kanaRow"></div>
+      <div class="actions">
+        <button class="btn btn-ghost" id="undoBtn">↩️ 復原一筆</button>
+        <button class="btn btn-ghost" id="clearBtn">🧽 全部擦掉</button>
+        <button class="btn btn-primary" id="nextWordBtn">下一個單字 →</button>
+      </div>
+    </div>
+    <p class="score" id="wHint"><span id="wCounter"></span>　·　用滑鼠或手指在紅色格子裡描寫，淡色範本字會引導你。</p>
+  </section>
+
+  <!-- QUIZ MODE -->
+  <section id="quizView" style="display:none">
+    <div class="card">
+      <div class="progress">
+        <span id="qCount">第 1 題</span>
+        <span class="bar"><i id="qBar" style="width:0%"></i></span>
+        <span id="qScore">0 分</span>
+      </div>
+      <div class="quiz-prompt">
+        <div class="quiz-q">這個單字缺了一個假名，該填哪個？</div>
+        <div class="quiz-display" id="qWord"></div>
+        <div class="quiz-hint" id="qHint"></div>
+        <div style="display:flex;justify-content:center;margin-top:6px">
+          <button class="speak-btn" id="qSpeak" style="display:none">🔊 聽完整單字</button>
+        </div>
+      </div>
+      <div class="options" id="qOptions"></div>
+      <div class="feedback" id="qFeedback"></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="qNextBtn" style="display:none">下一題 →</button>
+    </div>
+  </section>
+
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢</footer>
+</div>
+
+<script>
+/* ============ 單字庫：好記 / 有梗 ============ */
+const WORDS = {
+  "hira": [
+    {
+      "kana": "あめ",
+      "romaji": "ame",
+      "zh": "雨",
+      "en": "rain",
+      "mn": "あ 像張嘴接雨滴，下雨天記得帶傘。"
+    },
+    {
+      "kana": "いし",
+      "romaji": "ishi",
+      "zh": "石頭",
+      "en": "stone",
+      "mn": "い 兩豎像兩顆並排的石子。"
+    },
+    {
+      "kana": "うみ",
+      "romaji": "umi",
+      "zh": "海",
+      "en": "sea",
+      "mn": "う 一勾一彎像海浪拍上岸。"
+    },
+    {
+      "kana": "えき",
+      "romaji": "eki",
+      "zh": "車站",
+      "en": "station",
+      "mn": "え 像月台上轉身等車的人。"
+    },
+    {
+      "kana": "おに",
+      "romaji": "oni",
+      "zh": "鬼",
+      "en": "ogre",
+      "mn": "お 右邊一撇像鬼頭上的角。"
+    },
+    {
+      "kana": "かさ",
+      "romaji": "kasa",
+      "zh": "傘",
+      "en": "umbrella",
+      "mn": "か 左撇右點像撐開的傘骨。"
+    },
+    {
+      "kana": "きく",
+      "romaji": "kiku",
+      "zh": "菊花",
+      "en": "chrysanthemum",
+      "mn": "き 三橫像菊花層層花瓣。"
+    },
+    {
+      "kana": "くち",
+      "romaji": "kuchi",
+      "zh": "嘴",
+      "en": "mouth",
+      "mn": "く 一個彎像張開的嘴。"
+    },
+    {
+      "kana": "けむり",
+      "romaji": "kemuri",
+      "zh": "煙",
+      "en": "smoke",
+      "mn": "け 直直一豎像裊裊上升的煙。"
+    },
+    {
+      "kana": "こめ",
+      "romaji": "kome",
+      "zh": "米",
+      "en": "rice",
+      "mn": "こ 兩橫像碗裡盛平的白飯。"
+    },
+    {
+      "kana": "さる",
+      "romaji": "saru",
+      "zh": "猴子",
+      "en": "monkey",
+      "mn": "さ 像猴子翹起的小尾巴。"
+    },
+    {
+      "kana": "しお",
+      "romaji": "shio",
+      "zh": "鹽",
+      "en": "salt",
+      "mn": "し 一筆鉤起像撒鹽的手勢。"
+    },
+    {
+      "kana": "すいか",
+      "romaji": "suika",
+      "zh": "西瓜",
+      "en": "watermelon",
+      "mn": "す 圓圈像切開的西瓜。"
+    },
+    {
+      "kana": "せかい",
+      "romaji": "sekai",
+      "zh": "世界",
+      "en": "world",
+      "mn": "せ 橫豎交錯像縱橫的世界地圖。"
+    },
+    {
+      "kana": "そら",
+      "romaji": "sora",
+      "zh": "天空",
+      "en": "sky",
+      "mn": "そ 一筆折下像飛鳥劃過天空。"
+    },
+    {
+      "kana": "たこ",
+      "romaji": "tako",
+      "zh": "章魚",
+      "en": "octopus",
+      "mn": "た 右邊一勾像章魚捲起的腳。"
+    },
+    {
+      "kana": "ちず",
+      "romaji": "chizu",
+      "zh": "地圖",
+      "en": "map",
+      "mn": "ち 一彎像地圖上彎曲的河流。"
+    },
+    {
+      "kana": "つくえ",
+      "romaji": "tsukue",
+      "zh": "桌子",
+      "en": "desk",
+      "mn": "つ 彎彎一筆像桌子的弧形邊。"
+    },
+    {
+      "kana": "て",
+      "romaji": "te",
+      "zh": "手",
+      "en": "hand",
+      "mn": "て 一橫一勾像伸出去的手。"
+    },
+    {
+      "kana": "とり",
+      "romaji": "tori",
+      "zh": "鳥",
+      "en": "bird",
+      "mn": "と 一豎一點像鳥停在枝頭。"
+    },
+    {
+      "kana": "なつ",
+      "romaji": "natsu",
+      "zh": "夏天",
+      "en": "summer",
+      "mn": "な 右下勾像夏天搖擺的扇子。"
+    },
+    {
+      "kana": "にく",
+      "romaji": "niku",
+      "zh": "肉",
+      "en": "meat",
+      "mn": "に 兩筆像烤肉架上的兩串。"
+    },
+    {
+      "kana": "ぬの",
+      "romaji": "nuno",
+      "zh": "布",
+      "en": "cloth",
+      "mn": "ぬ 結尾打結像綁好的布捲。"
+    },
+    {
+      "kana": "ねこ",
+      "romaji": "neko",
+      "zh": "貓",
+      "en": "cat",
+      "mn": "ね 尾巴捲捲像貓尾，一叫就來蹭。"
+    },
+    {
+      "kana": "のり",
+      "romaji": "nori",
+      "zh": "海苔",
+      "en": "seaweed",
+      "mn": "の 一個大圈像捲起來的海苔。"
+    },
+    {
+      "kana": "はし",
+      "romaji": "hashi",
+      "zh": "筷子",
+      "en": "chopsticks",
+      "mn": "は 兩豎並排像一雙筷子。"
+    },
+    {
+      "kana": "ひと",
+      "romaji": "hito",
+      "zh": "人",
+      "en": "person",
+      "mn": "ひ 一筆彎彎像人彎腰鞠躬。"
+    },
+    {
+      "kana": "ふね",
+      "romaji": "fune",
+      "zh": "船",
+      "en": "boat",
+      "mn": "ふ 像水面上漂浮的小船。"
+    },
+    {
+      "kana": "へや",
+      "romaji": "heya",
+      "zh": "房間",
+      "en": "room",
+      "mn": "へ 一個尖角像房間的屋頂。"
+    },
+    {
+      "kana": "ほし",
+      "romaji": "hoshi",
+      "zh": "星星",
+      "en": "star",
+      "mn": "ほ 右邊像閃爍的小星點。"
+    },
+    {
+      "kana": "まち",
+      "romaji": "machi",
+      "zh": "城鎮",
+      "en": "town",
+      "mn": "ま 兩橫一豎像街道縱橫的城鎮。"
+    },
+    {
+      "kana": "みみ",
+      "romaji": "mimi",
+      "zh": "耳朵",
+      "en": "ear",
+      "mn": "み 兩個彎像兩隻耳朵。"
+    },
+    {
+      "kana": "むし",
+      "romaji": "mushi",
+      "zh": "蟲",
+      "en": "bug",
+      "mn": "む 結尾一點像蟲爬過的小腳印。"
+    },
+    {
+      "kana": "め",
+      "romaji": "me",
+      "zh": "眼睛",
+      "en": "eye",
+      "mn": "め 一個圈像睜大的眼睛。"
+    },
+    {
+      "kana": "もも",
+      "romaji": "momo",
+      "zh": "桃子",
+      "en": "peach",
+      "mn": "も 一勾像桃子尖尖的蒂頭。"
+    },
+    {
+      "kana": "やさい",
+      "romaji": "yasai",
+      "zh": "蔬菜",
+      "en": "vegetable",
+      "mn": "や 中間一豎像菜園裡的竹竿。"
+    },
+    {
+      "kana": "ゆび",
+      "romaji": "yubi",
+      "zh": "手指",
+      "en": "finger",
+      "mn": "ゆ 打個結像彎曲的手指。"
+    },
+    {
+      "kana": "よる",
+      "romaji": "yoru",
+      "zh": "夜晚",
+      "en": "night",
+      "mn": "よ 一豎一彎像夜裡的彎月。"
+    },
+    {
+      "kana": "らくだ",
+      "romaji": "rakuda",
+      "zh": "駱駝",
+      "en": "camel",
+      "mn": "ら 一勾像駱駝背上的駝峰。"
+    },
+    {
+      "kana": "りす",
+      "romaji": "risu",
+      "zh": "松鼠",
+      "en": "squirrel",
+      "mn": "り 兩豎像松鼠豎起的耳朵。"
+    },
+    {
+      "kana": "るす",
+      "romaji": "rusu",
+      "zh": "不在家",
+      "en": "away",
+      "mn": "る 結尾繞圈像門上掛的鎖。"
+    },
+    {
+      "kana": "れんこん",
+      "romaji": "renkon",
+      "zh": "蓮藕",
+      "en": "lotus root",
+      "mn": "れ 右邊繞圈像蓮藕的孔洞。"
+    },
+    {
+      "kana": "ろうそく",
+      "romaji": "rousoku",
+      "zh": "蠟燭",
+      "en": "candle",
+      "mn": "ろ 一筆繞下像蠟燭流下的蠟。"
+    },
+    {
+      "kana": "わに",
+      "romaji": "wani",
+      "zh": "鱷魚",
+      "en": "crocodile",
+      "mn": "わ 右邊一勾像鱷魚張開的嘴。"
+    },
+    {
+      "kana": "を",
+      "romaji": "wo",
+      "zh": "（助詞）",
+      "en": "object marker",
+      "mn": "を 像把東西「を」拋出去的動作。"
+    },
+    {
+      "kana": "ほん",
+      "romaji": "hon",
+      "zh": "書",
+      "en": "book",
+      "mn": "ん 尾音收個勾，像翻完一本書。"
+    },
+    {
+      "kana": "かがみ",
+      "romaji": "kagami",
+      "zh": "鏡子",
+      "en": "mirror",
+      "mn": "が 兩點像鏡面反射的光。"
+    },
+    {
+      "kana": "ぎゅうにゅう",
+      "romaji": "gyūnyū",
+      "zh": "牛奶",
+      "en": "milk",
+      "mn": "ぎゅ 拗音縮一起，牛奶喝下去咕嚕咕嚕。"
+    },
+    {
+      "kana": "ぐんて",
+      "romaji": "gunte",
+      "zh": "工作手套",
+      "en": "work glove",
+      "mn": "ぐ 濁點像手套上沾的灰。"
+    },
+    {
+      "kana": "げんき",
+      "romaji": "genki",
+      "zh": "有精神",
+      "en": "healthy",
+      "mn": "げ 濁音有力，喊一聲很有精神！"
+    },
+    {
+      "kana": "ごはん",
+      "romaji": "gohan",
+      "zh": "飯",
+      "en": "cooked rice",
+      "mn": "ご 兩點像飯粒黏在碗上。"
+    },
+    {
+      "kana": "ざる",
+      "romaji": "zaru",
+      "zh": "竹篩",
+      "en": "bamboo strainer",
+      "mn": "ざ 濁點像篩子滴下的水珠。"
+    },
+    {
+      "kana": "じかん",
+      "romaji": "jikan",
+      "zh": "時間",
+      "en": "time",
+      "mn": "じ 一勾加兩點，像時鐘滴答走。"
+    },
+    {
+      "kana": "ぜんぶ",
+      "romaji": "zenbu",
+      "zh": "全部",
+      "en": "all",
+      "mn": "ぜ 全部都要，一個都不少！"
+    },
+    {
+      "kana": "ぞう",
+      "romaji": "zō",
+      "zh": "大象",
+      "en": "elephant",
+      "mn": "ぞ 長長一筆像大象垂下的鼻子。"
+    },
+    {
+      "kana": "だるま",
+      "romaji": "daruma",
+      "zh": "達摩",
+      "en": "daruma doll",
+      "mn": "だ 圓滾滾像達摩不倒翁。"
+    },
+    {
+      "kana": "ちぢむ",
+      "romaji": "chijimu",
+      "zh": "縮小",
+      "en": "shrink",
+      "mn": "ぢ 少見的濁音，東西縮小一圈。"
+    },
+    {
+      "kana": "つづき",
+      "romaji": "tsuzuki",
+      "zh": "繼續",
+      "en": "continuation",
+      "mn": "づ 故事還沒完，下回繼續。"
+    },
+    {
+      "kana": "でんわ",
+      "romaji": "denwa",
+      "zh": "電話",
+      "en": "telephone",
+      "mn": "で 濁點像電話線上的雜訊。"
+    },
+    {
+      "kana": "どあ",
+      "romaji": "doa",
+      "zh": "門",
+      "en": "door",
+      "mn": "ど 一點像門上的把手。"
+    },
+    {
+      "kana": "ばなな",
+      "romaji": "banana",
+      "zh": "香蕉",
+      "en": "banana",
+      "mn": "ば 濁點像香蕉上的黑斑。"
+    },
+    {
+      "kana": "びん",
+      "romaji": "bin",
+      "zh": "瓶子",
+      "en": "bottle",
+      "mn": "び 濁點像瓶口冒出的氣泡。"
+    },
+    {
+      "kana": "ぶた",
+      "romaji": "buta",
+      "zh": "豬",
+      "en": "pig",
+      "mn": "ぶ 圓圓胖胖像小豬。"
+    },
+    {
+      "kana": "べんとう",
+      "romaji": "bentō",
+      "zh": "便當",
+      "en": "lunch box",
+      "mn": "べ 一個尖角像便當盒的隔層。"
+    },
+    {
+      "kana": "ぼうし",
+      "romaji": "bōshi",
+      "zh": "帽子",
+      "en": "hat",
+      "mn": "ぼ 上面一橫像帽簷。"
+    },
+    {
+      "kana": "ぱんだ",
+      "romaji": "panda",
+      "zh": "熊貓",
+      "en": "panda",
+      "mn": "ぱ 小圈圈像熊貓圓圓的耳朵。"
+    },
+    {
+      "kana": "ぴあの",
+      "romaji": "piano",
+      "zh": "鋼琴",
+      "en": "piano",
+      "mn": "ぴ 小圈像琴鍵上跳動的音符。"
+    },
+    {
+      "kana": "ぷりん",
+      "romaji": "purin",
+      "zh": "布丁",
+      "en": "pudding",
+      "mn": "ぷ 半濁點像布丁上的焦糖泡。"
+    },
+    {
+      "kana": "ぺん",
+      "romaji": "pen",
+      "zh": "筆",
+      "en": "pen",
+      "mn": "ぺ 尖尖像筆尖。"
+    },
+    {
+      "kana": "ぽけっと",
+      "romaji": "poketto",
+      "zh": "口袋",
+      "en": "pocket",
+      "mn": "ぽ 小圈像口袋裡的鈕扣。"
+    },
+    {
+      "kana": "きゃべつ",
+      "romaji": "kyabetsu",
+      "zh": "高麗菜",
+      "en": "cabbage",
+      "mn": "きゃ 拗音縮一起像菜葉捲起來。"
+    },
+    {
+      "kana": "ぎゅうにく",
+      "romaji": "gyūniku",
+      "zh": "牛肉",
+      "en": "beef",
+      "mn": "ぎゅ 拗音，牛肉燒得嫩。"
+    },
+    {
+      "kana": "きょう",
+      "romaji": "kyō",
+      "zh": "今天",
+      "en": "today",
+      "mn": "きょ 拗音，把握今天！"
+    },
+    {
+      "kana": "しゃしん",
+      "romaji": "shashin",
+      "zh": "照片",
+      "en": "photo",
+      "mn": "しゃ 拗音，喀嚓拍張照。"
+    },
+    {
+      "kana": "しゅくだい",
+      "romaji": "shukudai",
+      "zh": "作業",
+      "en": "homework",
+      "mn": "しゅ 拗音，作業寫不完。"
+    },
+    {
+      "kana": "しょうゆ",
+      "romaji": "shōyu",
+      "zh": "醬油",
+      "en": "soy sauce",
+      "mn": "しょ 拗音，淋一點醬油更香。"
+    },
+    {
+      "kana": "ちゃ",
+      "romaji": "cha",
+      "zh": "茶",
+      "en": "tea",
+      "mn": "ちゃ 拗音，泡杯熱茶。"
+    },
+    {
+      "kana": "ちゅうい",
+      "romaji": "chūi",
+      "zh": "注意",
+      "en": "caution",
+      "mn": "ちゅ 拗音，路上要注意！"
+    },
+    {
+      "kana": "ちょうちょ",
+      "romaji": "chōcho",
+      "zh": "蝴蝶",
+      "en": "butterfly",
+      "mn": "ちょ 拗音，蝴蝶翩翩飛。"
+    },
+    {
+      "kana": "にゃあ",
+      "romaji": "nyaa",
+      "zh": "喵",
+      "en": "meow",
+      "mn": "にゃ 拗音，貓咪喵喵叫。"
+    },
+    {
+      "kana": "ひゃく",
+      "romaji": "hyaku",
+      "zh": "一百",
+      "en": "hundred",
+      "mn": "ひゃ 拗音，數到一百！"
+    },
+    {
+      "kana": "びょういん",
+      "romaji": "byōin",
+      "zh": "醫院",
+      "en": "hospital",
+      "mn": "びょ 拗音，生病去醫院。"
+    },
+    {
+      "kana": "みょうじ",
+      "romaji": "myōji",
+      "zh": "姓氏",
+      "en": "surname",
+      "mn": "みょ 拗音，請問貴姓？"
+    },
+    {
+      "kana": "りゅう",
+      "romaji": "ryū",
+      "zh": "龍",
+      "en": "dragon",
+      "mn": "りゅ 拗音，一條飛龍。"
+    },
+    {
+      "kana": "りょこう",
+      "romaji": "ryokō",
+      "zh": "旅行",
+      "en": "travel",
+      "mn": "りょ 拗音，來場旅行吧！"
+    },
+    {
+      "kana": "じゃがいも",
+      "romaji": "jagaimo",
+      "zh": "馬鈴薯",
+      "en": "potato",
+      "mn": "じゃ 濁拗音，圓滾滾的馬鈴薯。"
+    },
+    {
+      "kana": "じゅう",
+      "romaji": "jū",
+      "zh": "十",
+      "en": "ten",
+      "mn": "じゅ 濁拗音，數到十。"
+    },
+    {
+      "kana": "じょうず",
+      "romaji": "jōzu",
+      "zh": "擅長",
+      "en": "skilled",
+      "mn": "じょ 濁拗音，你很擅長！"
+    }
+  ],
+  "kata": [
+    {
+      "kana": "アイス",
+      "romaji": "aisu",
+      "zh": "冰淇淋",
+      "en": "ice cream",
+      "mn": "ア 一撇一彎像冰淇淋的甜筒。"
+    },
+    {
+      "kana": "イルカ",
+      "romaji": "iruka",
+      "zh": "海豚",
+      "en": "dolphin",
+      "mn": "イ 一豎一撇像海豚躍出水面。"
+    },
+    {
+      "kana": "ウサギ",
+      "romaji": "usagi",
+      "zh": "兔子",
+      "en": "rabbit",
+      "mn": "ウ 上面一點像兔子豎起的耳朵。"
+    },
+    {
+      "kana": "エビ",
+      "romaji": "ebi",
+      "zh": "蝦",
+      "en": "shrimp",
+      "mn": "エ 工整三筆像蝦子彎曲的身體。"
+    },
+    {
+      "kana": "オレンジ",
+      "romaji": "orenji",
+      "zh": "柳橙",
+      "en": "orange",
+      "mn": "オ 一豎像插在柳橙上的吸管。"
+    },
+    {
+      "kana": "カバ",
+      "romaji": "kaba",
+      "zh": "河馬",
+      "en": "hippo",
+      "mn": "カ 一撇一勾像河馬張大的嘴。"
+    },
+    {
+      "kana": "キウイ",
+      "romaji": "kiui",
+      "zh": "奇異果",
+      "en": "kiwi",
+      "mn": "キ 三橫像奇異果切面的紋路。"
+    },
+    {
+      "kana": "クマ",
+      "romaji": "kuma",
+      "zh": "熊",
+      "en": "bear",
+      "mn": "ク 一撇一勾像熊揮舞的手掌。"
+    },
+    {
+      "kana": "ケーキ",
+      "romaji": "kēki",
+      "zh": "蛋糕",
+      "en": "cake",
+      "mn": "ケ 三筆像切蛋糕的刀痕。"
+    },
+    {
+      "kana": "コアラ",
+      "romaji": "koara",
+      "zh": "無尾熊",
+      "en": "koala",
+      "mn": "コ 兩筆方正像樹幹，無尾熊抱著。"
+    },
+    {
+      "kana": "サメ",
+      "romaji": "same",
+      "zh": "鯊魚",
+      "en": "shark",
+      "mn": "サ 三筆像鯊魚的背鰭。"
+    },
+    {
+      "kana": "シカ",
+      "romaji": "shika",
+      "zh": "鹿",
+      "en": "deer",
+      "mn": "シ 三點由下而上像鹿角分岔。"
+    },
+    {
+      "kana": "スイカ",
+      "romaji": "suika",
+      "zh": "西瓜",
+      "en": "watermelon",
+      "mn": "ス 一撇拖長像西瓜藤。"
+    },
+    {
+      "kana": "セミ",
+      "romaji": "semi",
+      "zh": "蟬",
+      "en": "cicada",
+      "mn": "セ 橫折一筆像蟬翅的紋路。"
+    },
+    {
+      "kana": "ソフト",
+      "romaji": "sofuto",
+      "zh": "軟體/霜淇淋",
+      "en": "soft",
+      "mn": "ソ 兩點像霜淇淋上的雙球。"
+    },
+    {
+      "kana": "タオル",
+      "romaji": "taoru",
+      "zh": "毛巾",
+      "en": "towel",
+      "mn": "タ 一撇一點像掛起的毛巾角。"
+    },
+    {
+      "kana": "チーズ",
+      "romaji": "chīzu",
+      "zh": "起司",
+      "en": "cheese",
+      "mn": "チ 三筆像起司上的洞。"
+    },
+    {
+      "kana": "ツアー",
+      "romaji": "tsuā",
+      "zh": "旅遊團",
+      "en": "tour",
+      "mn": "ツ 三點像導遊帶的小旗。"
+    },
+    {
+      "kana": "テスト",
+      "romaji": "tesuto",
+      "zh": "考試",
+      "en": "test",
+      "mn": "テ 上橫像考卷上的橫線。"
+    },
+    {
+      "kana": "トマト",
+      "romaji": "tomato",
+      "zh": "番茄",
+      "en": "tomato",
+      "mn": "ト 一豎一點像番茄的蒂。"
+    },
+    {
+      "kana": "ナイフ",
+      "romaji": "naifu",
+      "zh": "刀",
+      "en": "knife",
+      "mn": "ナ 一橫一豎像交叉的刀。"
+    },
+    {
+      "kana": "ニュース",
+      "romaji": "nyūsu",
+      "zh": "新聞",
+      "en": "news",
+      "mn": "ニ 兩橫像報紙的標題線。"
+    },
+    {
+      "kana": "ヌードル",
+      "romaji": "nūdoru",
+      "zh": "麵",
+      "en": "noodle",
+      "mn": "ヌ 交叉一撇像纏起的麵條。"
+    },
+    {
+      "kana": "ネクタイ",
+      "romaji": "nekutai",
+      "zh": "領帶",
+      "en": "necktie",
+      "mn": "ネ 一點一豎像垂下的領帶。"
+    },
+    {
+      "kana": "ノート",
+      "romaji": "nōto",
+      "zh": "筆記本",
+      "en": "notebook",
+      "mn": "ノ 一撇像筆記本上的一道線。"
+    },
+    {
+      "kana": "ハム",
+      "romaji": "hamu",
+      "zh": "火腿",
+      "en": "ham",
+      "mn": "ハ 兩撇像切片的火腿。"
+    },
+    {
+      "kana": "ヒーター",
+      "romaji": "hītā",
+      "zh": "暖氣",
+      "en": "heater",
+      "mn": "ヒ 一橫一勾像暖氣的散熱片。"
+    },
+    {
+      "kana": "フォーク",
+      "romaji": "fōku",
+      "zh": "叉子",
+      "en": "fork",
+      "mn": "フ 一折像叉子彎下的握柄。"
+    },
+    {
+      "kana": "ヘリコプター",
+      "romaji": "herikoputā",
+      "zh": "直升機",
+      "en": "helicopter",
+      "mn": "ヘ 一個尖角像旋翼劃過。"
+    },
+    {
+      "kana": "ホテル",
+      "romaji": "hoteru",
+      "zh": "飯店",
+      "en": "hotel",
+      "mn": "ホ 一豎兩撇像飯店門口的旗桿。"
+    },
+    {
+      "kana": "マスク",
+      "romaji": "masuku",
+      "zh": "口罩",
+      "en": "mask",
+      "mn": "マ 一撇一勾像掛在耳上的口罩帶。"
+    },
+    {
+      "kana": "ミルク",
+      "romaji": "miruku",
+      "zh": "牛奶",
+      "en": "milk",
+      "mn": "ミ 三撇像牛奶滴落的三滴。"
+    },
+    {
+      "kana": "ムード",
+      "romaji": "mūdo",
+      "zh": "氣氛",
+      "en": "mood",
+      "mn": "ム 像握把，營造氣氛。"
+    },
+    {
+      "kana": "メモ",
+      "romaji": "memo",
+      "zh": "備忘錄",
+      "en": "memo",
+      "mn": "メ 交叉兩筆像打勾備忘。"
+    },
+    {
+      "kana": "モデル",
+      "romaji": "moderu",
+      "zh": "模特兒",
+      "en": "model",
+      "mn": "モ 一橫一勾像模特兒挺直的站姿。"
+    },
+    {
+      "kana": "ヤシ",
+      "romaji": "yashi",
+      "zh": "椰子樹",
+      "en": "palm",
+      "mn": "ヤ 一豎像椰子樹的樹幹。"
+    },
+    {
+      "kana": "ユニフォーム",
+      "romaji": "yunifōmu",
+      "zh": "制服",
+      "en": "uniform",
+      "mn": "ユ 一橫收尾像制服下擺。"
+    },
+    {
+      "kana": "ヨガ",
+      "romaji": "yoga",
+      "zh": "瑜伽",
+      "en": "yoga",
+      "mn": "ヨ 三橫像瑜伽墊上的折線。"
+    },
+    {
+      "kana": "ライオン",
+      "romaji": "raion",
+      "zh": "獅子",
+      "en": "lion",
+      "mn": "ラ 一橫一折像獅子的鬃毛。"
+    },
+    {
+      "kana": "リボン",
+      "romaji": "ribon",
+      "zh": "蝴蝶結",
+      "en": "ribbon",
+      "mn": "リ 兩豎像蝴蝶結垂下的兩條帶。"
+    },
+    {
+      "kana": "ルビー",
+      "romaji": "rubī",
+      "zh": "紅寶石",
+      "en": "ruby",
+      "mn": "ル 兩腳一勾像寶石的切面。"
+    },
+    {
+      "kana": "レモン",
+      "romaji": "remon",
+      "zh": "檸檬",
+      "en": "lemon",
+      "mn": "レ 一筆勾起像檸檬尖尖的頭。"
+    },
+    {
+      "kana": "ロボット",
+      "romaji": "robotto",
+      "zh": "機器人",
+      "en": "robot",
+      "mn": "ロ 方方正正像機器人的頭。"
+    },
+    {
+      "kana": "ワイン",
+      "romaji": "wain",
+      "zh": "紅酒",
+      "en": "wine",
+      "mn": "ワ 一個圈口像酒杯的杯緣。"
+    },
+    {
+      "kana": "ヲ",
+      "romaji": "wo",
+      "zh": "（助詞）",
+      "en": "object marker",
+      "mn": "ヲ 少見的片假名助詞。"
+    },
+    {
+      "kana": "パン",
+      "romaji": "pan",
+      "zh": "麵包",
+      "en": "bread",
+      "mn": "ン 一點一撇收尾，像麵包邊的脆角。"
+    },
+    {
+      "kana": "ガム",
+      "romaji": "gamu",
+      "zh": "口香糖",
+      "en": "gum",
+      "mn": "ガ 濁點像嚼口香糖吐的泡。"
+    },
+    {
+      "kana": "ギター",
+      "romaji": "gitā",
+      "zh": "吉他",
+      "en": "guitar",
+      "mn": "ギ 濁音有節奏，撥動吉他弦。"
+    },
+    {
+      "kana": "グラス",
+      "romaji": "gurasu",
+      "zh": "玻璃杯",
+      "en": "glass",
+      "mn": "グ 濁點像杯壁的水珠。"
+    },
+    {
+      "kana": "ゲーム",
+      "romaji": "gēmu",
+      "zh": "遊戲",
+      "en": "game",
+      "mn": "ゲ 濁音，握緊手把玩遊戲。"
+    },
+    {
+      "kana": "ゴリラ",
+      "romaji": "gorira",
+      "zh": "大猩猩",
+      "en": "gorilla",
+      "mn": "ゴ 濁點像大猩猩捶胸的力道。"
+    },
+    {
+      "kana": "ザリガニ",
+      "romaji": "zarigani",
+      "zh": "螯蝦",
+      "en": "crayfish",
+      "mn": "ザ 濁點像螯蝦的兩隻大螯。"
+    },
+    {
+      "kana": "ジュース",
+      "romaji": "jūsu",
+      "zh": "果汁",
+      "en": "juice",
+      "mn": "ジ 濁音，倒杯果汁。"
+    },
+    {
+      "kana": "ゼロ",
+      "romaji": "zero",
+      "zh": "零",
+      "en": "zero",
+      "mn": "ゼ 濁音，從零開始。"
+    },
+    {
+      "kana": "ゾウ",
+      "romaji": "zō",
+      "zh": "大象",
+      "en": "elephant",
+      "mn": "ゾ 長音拖長像大象的鼻子。"
+    },
+    {
+      "kana": "ダンス",
+      "romaji": "dansu",
+      "zh": "跳舞",
+      "en": "dance",
+      "mn": "ダ 濁點像舞步踩出的節拍。"
+    },
+    {
+      "kana": "デザイン",
+      "romaji": "dezain",
+      "zh": "設計",
+      "en": "design",
+      "mn": "デ 濁音，一份好設計。"
+    },
+    {
+      "kana": "ドア",
+      "romaji": "doa",
+      "zh": "門",
+      "en": "door",
+      "mn": "ド 一點像門把。"
+    },
+    {
+      "kana": "バナナ",
+      "romaji": "banana",
+      "zh": "香蕉",
+      "en": "banana",
+      "mn": "バ 濁點像香蕉的黑斑。"
+    },
+    {
+      "kana": "ビル",
+      "romaji": "biru",
+      "zh": "大樓",
+      "en": "building",
+      "mn": "ビ 濁點像大樓窗戶的燈。"
+    },
+    {
+      "kana": "ブログ",
+      "romaji": "burogu",
+      "zh": "部落格",
+      "en": "blog",
+      "mn": "ブ 濁點像鍵盤敲出的字。"
+    },
+    {
+      "kana": "ベッド",
+      "romaji": "beddo",
+      "zh": "床",
+      "en": "bed",
+      "mn": "ベ 一個尖角像棉被的折角。"
+    },
+    {
+      "kana": "ボタン",
+      "romaji": "botan",
+      "zh": "按鈕",
+      "en": "button",
+      "mn": "ボ 濁點像按下去的按鈕。"
+    },
+    {
+      "kana": "ピアノ",
+      "romaji": "piano",
+      "zh": "鋼琴",
+      "en": "piano",
+      "mn": "ピ 半濁圈像琴鍵間的空隙。"
+    },
+    {
+      "kana": "プール",
+      "romaji": "pūru",
+      "zh": "游泳池",
+      "en": "pool",
+      "mn": "プ 半濁圈像水面的氣泡。"
+    },
+    {
+      "kana": "ペン",
+      "romaji": "pen",
+      "zh": "筆",
+      "en": "pen",
+      "mn": "ペ 尖尖像筆尖。"
+    },
+    {
+      "kana": "ポスト",
+      "romaji": "posuto",
+      "zh": "郵筒",
+      "en": "mailbox",
+      "mn": "ポ 半濁圈像投信口。"
+    },
+    {
+      "kana": "キャンプ",
+      "romaji": "kyanpu",
+      "zh": "露營",
+      "en": "camp",
+      "mn": "キャ 拗音，搭帳篷露營。"
+    },
+    {
+      "kana": "キュート",
+      "romaji": "kyūto",
+      "zh": "可愛",
+      "en": "cute",
+      "mn": "キュ 拗音，超可愛！"
+    },
+    {
+      "kana": "キョウリュウ",
+      "romaji": "kyōryū",
+      "zh": "恐龍",
+      "en": "dinosaur",
+      "mn": "キョ 拗音，巨大的恐龍。"
+    },
+    {
+      "kana": "シャツ",
+      "romaji": "shatsu",
+      "zh": "襯衫",
+      "en": "shirt",
+      "mn": "シャ 拗音，一件襯衫。"
+    },
+    {
+      "kana": "シュート",
+      "romaji": "shūto",
+      "zh": "射門",
+      "en": "shoot",
+      "mn": "シュ 拗音，一腳射門！"
+    },
+    {
+      "kana": "ショー",
+      "romaji": "shō",
+      "zh": "表演",
+      "en": "show",
+      "mn": "ショ 拗音，精彩的表演。"
+    },
+    {
+      "kana": "チャンス",
+      "romaji": "chansu",
+      "zh": "機會",
+      "en": "chance",
+      "mn": "チャ 拗音，抓住機會。"
+    },
+    {
+      "kana": "ジャム",
+      "romaji": "jamu",
+      "zh": "果醬",
+      "en": "jam",
+      "mn": "ジャ 濁拗音，塗點果醬。"
+    },
+    {
+      "kana": "ジュエリー",
+      "romaji": "juerī",
+      "zh": "珠寶",
+      "en": "jewelry",
+      "mn": "ジュ 濁拗音，閃亮的珠寶。"
+    },
+    {
+      "kana": "ヒョウ",
+      "romaji": "hyō",
+      "zh": "豹",
+      "en": "leopard",
+      "mn": "ヒョ 拗音，奔跑的花豹。"
+    },
+    {
+      "kana": "ビョウキ",
+      "romaji": "byōki",
+      "zh": "生病",
+      "en": "illness",
+      "mn": "ビョ 濁拗音，別生病了。"
+    },
+    {
+      "kana": "ミュージック",
+      "romaji": "myūjikku",
+      "zh": "音樂",
+      "en": "music",
+      "mn": "ミュ 拗音，放點音樂。"
+    },
+    {
+      "kana": "リュック",
+      "romaji": "ryukku",
+      "zh": "後背包",
+      "en": "backpack",
+      "mn": "リュ 拗音，揹起後背包。"
+    },
+    {
+      "kana": "ファイル",
+      "romaji": "fairu",
+      "zh": "檔案",
+      "en": "file",
+      "mn": "ファ 外來音，存好檔案。"
+    },
+    {
+      "kana": "パーティー",
+      "romaji": "pātī",
+      "zh": "派對",
+      "en": "party",
+      "mn": "ティ 外來音，來開派對！"
+    }
+  ]
+};
+
+/* ============ 狀態 ============ */
+let mode = "write";
+let script = "hira";
+let showGhost = true;
+let wIndex = 0;
+const canvases = [];
+
+const $ = id => document.getElementById(id);
+
+/* ============ 日文發音（Web Speech API）============ */
+const speechOK = ("speechSynthesis" in window) && (typeof SpeechSynthesisUtterance !== "undefined");
+let jaVoice = null;
+function pickVoice(){
+  if(!speechOK) return;
+  const voices = speechSynthesis.getVoices();
+  jaVoice = voices.find(v=>v.lang==="ja-JP")
+         || voices.find(v=>v.lang && v.lang.toLowerCase().startsWith("ja"))
+         || null;
+}
+function updateSpeakStatus(){
+  const el = document.getElementById("speakStatus");
+  if(!el) return;
+  if(!speechOK){ el.textContent="⚠️ 此瀏覽器不支援語音合成"; return; }
+  const voices = speechSynthesis.getVoices();
+  if(jaVoice){
+    el.textContent = `✅ 日文語音：${jaVoice.name}`;
+    el.style.color = "#3a7d6e";
+  }else if(voices.length === 0){
+    el.textContent = "⏳ 語音載入中…按播放鈕試試看";
+    el.style.color = "#b0a48f";
+  }else{
+    el.textContent = "⚠️ 系統沒有日文語音包，可能用其他語音硬念或無聲。建議用 Edge 或 Mac/iPhone Safari";
+    el.style.color = "#d4502e";
+  }
+}
+if(speechOK){
+  pickVoice();
+  // 語音清單常常延遲載入，事件觸發時再抓一次
+  speechSynthesis.addEventListener("voiceschanged", ()=>{ pickVoice(); updateSpeakStatus(); });
+  // 保險：有些瀏覽器不觸發事件，延遲輪詢幾次
+  let tries = 0;
+  const poll = setInterval(()=>{ pickVoice(); updateSpeakStatus(); if(jaVoice || ++tries>12) clearInterval(poll); }, 250);
+}
+function speak(text, btn){
+  if(!speechOK){
+    if(btn){ btn.textContent="此瀏覽器不支援發音"; btn.disabled=true; }
+    return;
+  }
+  try{
+    speechSynthesis.cancel();
+    pickVoice(); // 點擊當下再抓一次最新語音
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP";
+    if(jaVoice) u.voice = jaVoice;
+    u.rate = 0.85;  // 稍慢，方便跟讀
+    if(btn){
+      const label = btn.dataset.label || btn.textContent;
+      btn.dataset.label = label;
+      btn.classList.add("speaking");
+      u.onend = ()=> btn.classList.remove("speaking");
+      u.onerror = (ev)=>{
+        btn.classList.remove("speaking");
+        const el = document.getElementById("speakStatus");
+        if(el){ el.textContent = "⚠️ 播放失敗："+(ev.error||"未知")+"，多半是缺日文語音"; el.style.color="#d4502e"; }
+      };
+    }
+    speechSynthesis.speak(u);
+  }catch(err){
+    if(btn) btn.classList.remove("speaking");
+    console.warn("speech error", err);
+  }
+}
+
+/* ============ 切換模式 ============ */
+$("modeTabs").addEventListener("click", e=>{
+  const b = e.target.closest(".tab"); if(!b) return;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  b.classList.add("active");
+  mode = b.dataset.mode;
+  $("writeView").style.display = mode==="write" ? "" : "none";
+  $("quizView").style.display  = mode==="quiz"  ? "" : "none";
+  $("ghostWrap").style.display = mode==="write" ? "" : "none";
+  $("sizeWrap").style.display  = mode==="write" ? "" : "none";
+  if(mode==="quiz") newQuestion();
+  else requestAnimationFrame(()=> canvases.forEach(fitCanvas));
+});
+
+$("scriptSel").addEventListener("change", e=>{
+  script = e.target.value;
+  wIndex = 0;
+  if(mode==="write"){ populateJump(); renderWord(); }
+  else { qScore=0; qNum=0; newQuestion(); }
+});
+$("ghostChk").addEventListener("change", e=>{
+  showGhost = e.target.checked;
+  document.querySelectorAll(".ghost").forEach(g=>g.style.opacity = showGhost ? 1 : 0);
+});
+
+/* ============ 手寫模式 ============ */
+function populateJump(){
+  const sel = $("wJump");
+  const list = WORDS[script];
+  sel.innerHTML = list.map((w,i)=>
+    `<option value="${i}">${i+1}. ${w.kana}（${w.zh}）</option>`
+  ).join("");
+  sel.value = wIndex;
+}
+function gotoWord(i){
+  const len = WORDS[script].length;
+  wIndex = (i % len + len) % len; // wrap-around
+  renderWord();
+}
+function renderWord(){
+  const list = WORDS[script];
+  const w = list[wIndex];
+  $("wRomaji").textContent = w.romaji.toUpperCase();
+  $("wMeaning").innerHTML = w.zh + '<span class="en">'+w.en+'</span>';
+  $("wMnemonic").innerHTML = "💡 " + w.mn;
+
+  const row = $("kanaRow");
+  row.innerHTML = "";
+  canvases.length = 0;
+  [...w.kana].forEach(ch=>{
+    const cell = document.createElement("div");
+    cell.className = "kana-cell";
+    cell.innerHTML = `
+      <div class="gen-square">
+        <span class="ghost" style="opacity:${showGhost?1:0}">${ch}</span>
+        <canvas></canvas>
+      </div>
+      <span class="cell-romaji">${ch}</span>`;
+    row.appendChild(cell);
+    setupCanvas(cell.querySelector("canvas"));
+  });
+
+  // 更新導航
+  if($("wJump").options.length !== list.length) populateJump();
+  $("wJump").value = wIndex;
+  $("wCounter").textContent = `第 ${wIndex+1} / ${list.length} 個`;
+}
+
+/* 筆劃以「相對座標 0~1」儲存，縮放格子時可等比重繪、不掉筆跡 */
+function setupCanvas(cv){
+  cv._strokes = [];          // [[{x,y},...], ...]
+  fitCanvas(cv);
+  canvases.push(cv);
+
+  let cur = null;
+  const pos = e=>{
+    const r = cv.getBoundingClientRect();
+    return { x:(e.clientX-r.left)/r.width, y:(e.clientY-r.top)/r.height };
+  };
+  const start = e=>{
+    if(e.button!==undefined && e.button!==0) return;
+    cv.setPointerCapture?.(e.pointerId);
+    window.getSelection?.()?.removeAllRanges();  // iOS：避免拖曳觸發選取反藍
+    cur = [pos(e)];
+    cur._t = performance.now();   // 記錄書寫順序，供復原使用
+    cv._strokes.push(cur);
+    e.preventDefault();
+  };
+  const move = e=>{
+    if(!cur) return;
+    cur.push(pos(e));
+    redraw(cv);
+    e.preventDefault();
+  };
+  const end = ()=>{ cur = null; };
+
+  // Pointer Events 一次涵蓋滑鼠／觸控／觸控筆
+  cv.addEventListener("pointerdown", start);
+  cv.addEventListener("pointermove", move);
+  cv.addEventListener("pointerup", end);
+  cv.addEventListener("pointercancel", end);
+  cv.addEventListener("pointerleave", end);
+  cv.addEventListener("contextmenu", e=> e.preventDefault());
+  cv.addEventListener("selectstart", e=> e.preventDefault());
+}
+
+/* 依目前顯示尺寸設定畫布解析度（含高解析螢幕） */
+function fitCanvas(cv){
+  const dpr = window.devicePixelRatio || 1;
+  const size = cv.parentElement.clientWidth;
+  cv.width = Math.round(size*dpr);
+  cv.height = Math.round(size*dpr);
+  redraw(cv);
+}
+
+function redraw(cv){
+  const ctx = cv.getContext("2d");
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#2b2724";
+  ctx.lineWidth = Math.max(4, w * 0.045); // 筆畫粗細隨格子等比縮放
+  cv._strokes.forEach(s=>{
+    if(s.length < 2){
+      // 單點也畫出一個圓點
+      if(s.length === 1){
+        ctx.beginPath();
+        ctx.arc(s[0].x*w, s[0].y*h, ctx.lineWidth/2, 0, Math.PI*2);
+        ctx.fillStyle = "#2b2724"; ctx.fill();
+      }
+      return;
+    }
+    ctx.beginPath();
+    ctx.moveTo(s[0].x*w, s[0].y*h);
+    for(let i=1;i<s.length;i++) ctx.lineTo(s[i].x*w, s[i].y*h);
+    ctx.stroke();
+  });
+}
+
+/* 復原：移除「最後被畫的那一筆」（跨格子看時間順序） */
+function undoLast(){
+  // 找出最後有筆劃的 canvas（以最後一筆為準）
+  let target=null;
+  for(let i=canvases.length-1;i>=0;i--){
+    if(canvases[i]._strokes.length){ target = canvases[i]; break; }
+  }
+  if(!target) return;
+  // 若多格都有筆劃，選「最後一筆時間最新」的格子
+  let newest=null, newestT=-1;
+  canvases.forEach(cv=>{
+    const s = cv._strokes[cv._strokes.length-1];
+    if(s && s._t > newestT){ newestT = s._t; newest = cv; }
+  });
+  (newest||target)._strokes.pop();
+  redraw(newest||target);
+}
+
+$("clearBtn").addEventListener("click", ()=>{
+  canvases.forEach(cv=>{ cv._strokes = []; redraw(cv); });
+});
+$("undoBtn").addEventListener("click", undoLast);
+$("nextWordBtn").addEventListener("click", ()=> gotoWord(wIndex+1));
+$("nextNavBtn").addEventListener("click", ()=> gotoWord(wIndex+1));
+$("prevWordBtn").addEventListener("click", ()=> gotoWord(wIndex-1));
+$("wJump").addEventListener("change", e=> gotoWord(parseInt(e.target.value,10)));
+$("wSpeak").addEventListener("click", e=>{
+  speak(WORDS[script][wIndex].kana, e.currentTarget);
+});
+
+/* ============ 填空遊戲 ============ */
+let qScore=0, qNum=0, qAnswered=false, qCurrentWord=null;
+const TOTAL_Q = 10;
+
+function allKana(){
+  const set = new Set();
+  WORDS[script].forEach(w=>[...w.kana].forEach(c=>{ if(c!=="ー") set.add(c); }));
+  return [...set];
+}
+
+function newQuestion(){
+  qAnswered=false;
+  $("qFeedback").textContent="";
+  $("qFeedback").className="feedback";
+  $("qNextBtn").style.display="none";
+  $("qSpeak").style.display="none";
+
+  const list = WORDS[script];
+  const w = list[Math.floor(Math.random()*list.length)];
+  qCurrentWord = w;
+  const chars=[...w.kana];
+  // 挑一個非長音的位置挖空
+  let idx; do{ idx=Math.floor(Math.random()*chars.length); }while(chars[idx]==="ー");
+  const answer = chars[idx];
+
+  const disp = chars.map((c,i)=> i===idx ? '<span class="blank">＿</span>' : c).join("");
+  $("qWord").innerHTML = disp;
+  $("qHint").textContent = `${w.romaji.toUpperCase()} · ${w.zh}（${w.en}）`;
+
+  // 選項：正解 + 3 個干擾
+  const pool = allKana().filter(c=>c!==answer);
+  const opts = [answer];
+  while(opts.length<4 && pool.length){
+    opts.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  }
+  opts.sort(()=>Math.random()-.5);
+
+  const box = $("qOptions");
+  box.innerHTML="";
+  opts.forEach(o=>{
+    const b=document.createElement("button");
+    b.className="opt"; b.textContent=o;
+    b.addEventListener("click",()=>answerQ(b,o,answer));
+    box.appendChild(b);
+  });
+
+  qNum++;
+  $("qCount").textContent = `第 ${qNum} 題`;
+  $("qScore").textContent = `${qScore} 分`;
+  $("qBar").style.width = ((qNum-1)/TOTAL_Q*100)+"%";
+}
+
+function answerQ(btn, chosen, answer){
+  if(qAnswered) return;
+  qAnswered=true;
+  const btns=[...$("qOptions").children];
+  btns.forEach(b=>b.disabled=true);
+  if(chosen===answer){
+    btn.classList.add("correct");
+    qScore+=10;
+    $("qFeedback").textContent="正解！🎉 假名認得牢";
+    $("qFeedback").className="feedback ok";
+  }else{
+    btn.classList.add("wrong");
+    btns.find(b=>b.textContent===answer)?.classList.add("correct");
+    $("qFeedback").textContent=`差一點！答案是 ${answer}`;
+    $("qFeedback").className="feedback no";
+  }
+  $("qScore").textContent = `${qScore} 分`;
+  $("qBar").style.width = (qNum/TOTAL_Q*100)+"%";
+
+  // 答題後才顯示發音鈕並自動念一次完整單字
+  $("qSpeak").style.display="";
+  speak(qCurrentWord.kana, $("qSpeak"));
+
+  if(qNum>=TOTAL_Q){
+    $("qNextBtn").textContent="🏁 再玩一輪";
+    $("qNextBtn").style.display="";
+    $("qNextBtn").onclick=()=>{ qScore=0; qNum=0; newQuestion(); };
+    $("qFeedback").textContent += `　|　本輪結束：${qScore}/${TOTAL_Q*10} 分`;
+  }else{
+    $("qNextBtn").style.display="";
+    $("qNextBtn").onclick=newQuestion;
+  }
+}
+
+/* ============ 初始化 ============ */
+$("qSpeak").addEventListener("click", e=>{
+  if(qCurrentWord) speak(qCurrentWord.kana, e.currentTarget);
+});
+renderWord();
+updateSpeakStatus();
+
+/* 格子大小滑桿：只調尺寸並等比重繪，不清空筆跡 */
+const sizeRange = $("sizeRange");
+function applyCellSize(px){
+  document.documentElement.style.setProperty("--cell", px+"px");
+  $("sizeVal").textContent = px;
+  // 等版面套用新尺寸後再重設畫布解析度
+  requestAnimationFrame(()=> canvases.forEach(fitCanvas));
+}
+sizeRange.addEventListener("input", e=> applyCellSize(parseInt(e.target.value,10)));
+// 手機預設小一點
+if(window.matchMedia("(max-width:480px)").matches){
+  sizeRange.value = 150;
+}
+applyCellSize(parseInt(sizeRange.value,10));
+
+/* 視窗縮放：重算解析度但保留筆跡（debounce） */
+let rzTimer;
+window.addEventListener("resize", ()=>{
+  clearTimeout(rzTimer);
+  rzTimer = setTimeout(()=>{ if(mode==="write") canvases.forEach(fitCanvas); }, 150);
+});
+
+/* 鍵盤導航：左右鍵換單字（輸入元件聚焦時不攔截） */
+document.addEventListener("keydown", e=>{
+  if(mode!=="write") return;
+  const t = e.target.tagName;
+  if(t==="SELECT"||t==="INPUT"||t==="TEXTAREA") return;
+  if(e.key==="ArrowRight"){ gotoWord(wIndex+1); e.preventDefault(); }
+  if(e.key==="ArrowLeft"){ gotoWord(wIndex-1); e.preventDefault(); }
+});
+</script>
+</body>
+</html>
