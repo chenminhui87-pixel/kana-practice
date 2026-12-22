@@ -359,7 +359,7 @@
     </div>
   </section>
 
-  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v3.9</footer>
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v4.0</footer>
 </div>
 
 <script>
@@ -2207,7 +2207,7 @@ function penSVG(m){
     ["M-10 -4.5L9 6C7 9 3 10 -1 9.5C-7 8 -10.5 2 -10 -4.5Z",2,4.5,1],                 // 斜切眼：暴怒
   ][m];
   const eyes=[[70,1],[130,-1]].map(([x,d])=>
-    `<g transform="translate(${x} 95) scale(${d} 1)">${soft(shape,K,16)+soft(shape,"#fff",7.5)}<circle cx="${mirror?px:px*d}" cy="${py}" r="4.6" fill="${K}"/></g>`).join("");
+    `<g transform="translate(${x} 95) scale(${d} 1)">${soft(shape,K,15.5)+soft(shape,"#fff",9.1)}<circle cx="${mirror?px:px*d}" cy="${py}" r="4.6" fill="${K}"/></g>`).join("");
   const beak = m===0 ? soft("M89 107Q100 100 111 107Q110 126 100 126Q90 126 89 107Z",B,5)+soft("M94.5 112Q100 113.5 105.5 112Q104.5 121 100 121Q95.5 121 94.5 112Z",R,3)
     : m===1 ? soft("M95 110Q102 104 109 110Q109 119 102 119Q95 119 95 110Z",B,4)+el(102,113.5,3.4,3,"#a8301f")
     : soft("M93.5 114.5Q94.5 106 100 106Q105.5 106 106.5 114.5Q100 110 93.5 114.5Z",B,5);
