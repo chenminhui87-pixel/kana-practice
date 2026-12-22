@@ -359,7 +359,7 @@
     </div>
   </section>
 
-  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v1.9</footer>
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v2.0</footer>
 </div>
 
 <script>
@@ -2161,33 +2161,45 @@ function penSVG(m){
   // 造型規則：所有轉角都要圓。soft() 用同色圓角描邊把凸角磨圓；凹角直接畫成平滑曲線
   const soft=(d,f,w=4)=>`<path d="${d}" fill="${f}" stroke="${f}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
   // 毛：puff=0 是順毛（平滑橢圓），越大越蓬；毛尖和毛縫都是連續曲線
-  const fur=(cx,cy,rx,ry,n,puff,f)=>{
-    if(!puff) return el(cx,cy,rx,ry,f);
+  // at(u) 回傳輪廓上 u(0~1) 的 [x,y,外法線x,外法線y]
+  const furry=(at,n,puff,f)=>{
     const c=[];
     for(let i=0;i<n;i++) for(const [t,k] of [[0,-.12],[.17,.42],[.5,.62],[.83,.42]]){
-      const a=(i+t)*2*Math.PI/n; c.push([cx+(rx+k*puff)*Math.cos(a), cy+(ry+k*puff)*Math.sin(a)]);
+      const p=at((i+t)/n); c.push([p[0]+p[2]*k*puff, p[1]+p[3]*k*puff]);
     }
     const mid=(p,q)=>`${((p[0]+q[0])/2).toFixed(1)} ${((p[1]+q[1])/2).toFixed(1)}`;
     let d=`M${mid(c[c.length-1],c[0])}`;
     c.forEach((p,i)=>d+=`Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mid(p,c[(i+1)%c.length])}`);
     return `<path d="${d}Z" fill="${f}"/>`;
   };
+  const fur=(cx,cy,rx,ry,n,puff,f)=> puff ? furry(u=>{ const a=u*2*Math.PI; return [cx+rx*Math.cos(a),cy+ry*Math.sin(a),Math.cos(a),Math.sin(a)]; },n,puff,f) : el(cx,cy,rx,ry,f);
+  // 身體：從頭的側邊沿切線接下來，頭身是同一條連續輪廓（上緣藏在頭後面）
+  const torso=(puff,f)=>{
+    const seg=[[154,110,148,117.3,146,126,148,138],[148,138,152,162,140,187,100,187],[100,187,60,187,48,162,52,138],[52,138,54,126,52,117.3,46,110]];
+    if(!puff) return `<path d="M154 110${seg.map(q=>"C"+q.slice(2).join(" ")).join("")}Z" fill="${f}"/>`;
+    const pts=[]; seg.forEach(q=>{ for(let i=0;i<40;i++){ const t=i/40,m=1-t,b=[m*m*m,3*m*m*t,3*m*t*t,t*t*t]; pts.push([0,1].map(a=>b.reduce((v,w,j)=>v+w*q[a+2*j],0))); } });
+    for(let i=0;i<40;i++) pts.push([46+108*i/40,110]);
+    pts.push(...pts.splice(0,80)); // 從底部中央起算，左右毛球才會對稱
+    const L=[0]; pts.forEach((p,i)=>{ const q=pts[(i+1)%pts.length]; L.push(L[i]+Math.hypot(q[0]-p[0],q[1]-p[1])); });
+    return furry(u=>{ const w=u*L[pts.length]; let i=0; while(i<pts.length-1&&L[i+1]<w) i++;
+      const p=pts[i],q=pts[(i+1)%pts.length],l=L[i+1]-L[i]||1,t=(w-L[i])/l,dx=(q[0]-p[0])/l,dy=(q[1]-p[1])/l;
+      return [p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,dy,-dx]; },20,puff,f);
+  };
   const puff=[0,0,0,9,15,15][m];
   const brush=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-3" y="-34" width="6" height="46" rx="3" fill="#a9713c"/>${soft("M-3.5 -35Q-5 -45 0 -51Q5 -45 3.5 -35Z",K,4)}</g>`;
   const wings=[
-    brush(173,142,12)+el(45,143,10,25,W,-68)+el(155,143,10,25,W,68),
-    brush(153,152,10)+el(57,152,10,23,W,12)+el(143,152,10,23,W,-12),
-    el(57,152,10,23,W,12)+el(143,152,10,23,W,-12),
-    el(56,152,10,23,W,16)+el(144,152,10,23,W,-16),
-    el(50,155,10,23,W,36)+el(150,155,10,23,W,-36),
+    brush(179,140,12)+el(39,141,10,25,W,-68)+el(161,141,10,25,W,68),
+    brush(161,170,12)+el(49,153,10,23,W,14)+el(151,153,10,23,W,-14),
+    el(49,153,10,23,W,14)+el(151,153,10,23,W,-14),
+    el(48,153,10,23,W,18)+el(152,153,10,23,W,-18),
+    el(43,155,10,23,W,38)+el(157,155,10,23,W,-38),
     "",
   ][m];
   const tuft = line("M97 26Q92 12 101 7M103 26Q107 15 114 13",5,H);
   const wrap=s=>`<svg viewBox="0 0 200 206" aria-hidden="true">${s}</svg>`;
-  const foot=x=>`<path transform="translate(${x} 0)" d="M-24 190C-24 179 -12 175 0 175C12 175 24 179 24 190C24 198 19 202 14.5 202C10 202 10 198.5 7.5 198.5C5 198.5 5 203.5 0 203.5C-5 203.5 -5 198.5 -7.5 198.5C-10 198.5 -10 202 -14.5 202C-19 202 -24 198 -24 190Z" fill="${F}"/>`;
-  const base=foot(75)+foot(125)+wings+fur(100,148,43,38,18,puff*.8,G);
+  const base=el(73,189,25,12,F)+el(127,189,25,12,F)+wings+torso(puff*.8,G);
   if(m===5) return wrap(base+soft("M91 177Q100 193 109 177Z",W,6)+
-    el(60,152,10,23,W,10)+el(140,152,10,23,W,-10)+tuft+fur(100,76,66,55,22,puff,H)+
+    el(53,152,10,23,W,10)+el(147,152,10,23,W,-10)+tuft+fur(100,78,66,56,22,puff,H)+
     [168,180,192].map(x=>`<circle cx="${x}" cy="34" r="3.6" fill="${F}"/>`).join(""));
   let eyes="";
   [[74,1],[126,-1]].forEach(([x,s])=>{
@@ -2201,12 +2213,12 @@ function penSVG(m){
     ? soft("M93 97.5Q100 92 107 97.5Q106 108 100 108Q94 108 93 97.5Z",B,4)+soft("M97 101Q100 102 103 101Q102.5 105 100 105Q97.5 105 97 101Z","#c4584a",2.5)
     : m===1 ? soft("M94.5 98Q100 93 105.5 98Q100 103.5 94.5 98Z",B,5)
     : soft("M94.5 101.5Q95 94.5 100 94.5Q105 94.5 105.5 101.5Q100 97.5 94.5 101.5Z",B,5);
-  const ck=["#f8bcae","#fad0c4","#fbdccf","#fbdccf","#f08e7a"][m], cr=[9,8,12,9,10][m];
+  const ck=["#f8bcae","#fad0c4","#fbdccf","#fbdccf","#f08e7a"][m], cr=[9,8,10,9,10][m];
   const extra = m!==4 ? "" :
     line("M171 22q6 1 6 -6M189 22q-6 1 -6 -6M171 30q6 -1 6 6M189 30q-6 -1 -6 6",3.6,"#e2604a")+
     `<g transform="translate(32 196) rotate(-80)">${soft("M-1.5 -13Q0 -17 1.5 -13V9H-1.5Z","#a9713c",3.5)}</g><g transform="translate(165 197) rotate(78)"><rect x="-3" y="-14" width="6" height="24" rx="3" fill="#a9713c"/>${soft("M-3.5 -13Q-5 -23 0 -29Q5 -23 3.5 -13Z",K,4)}</g>`;
-  return wrap(base+fur(100,153,26,26,14,puff&&5,L)+tuft+fur(100,76,66,55,22,puff,H)+
-    `<path d="M100 74C92 74 90 55 71 55C54 55 43 70 43 88C43 110 68 122 100 122C132 122 157 110 157 88C157 70 146 55 129 55C110 55 108 74 100 74Z" fill="#fff"/>`+el(60,104,cr,cr*.72,ck)+el(140,104,cr,cr*.72,ck)+eyes+beak+extra);
+  return wrap(base+fur(100,150,36,26,16,puff&&5,L)+tuft+fur(100,78,66,56,22,puff,H)+
+    `<path d="M100 73C92 73 89 52 70 52C55 52 45 62 45 78A55 45 0 0 0 155 78C155 62 145 52 130 52C111 52 108 73 100 73Z" fill="#fff"/>`+el(64,102,cr,cr*.72,ck)+el(136,102,cr,cr*.72,ck)+eyes+beak+extra);
 }
 
 const penDemo = (()=>{ const v=new URLSearchParams(location.search).get("penguin"); return /^[0-5]$/.test(v||"") ? +v : null; })();
