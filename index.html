@@ -265,7 +265,42 @@
   @keyframes penhop{40%{transform:translateY(-14px)}}
   @keyframes penshake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
   @media(max-width:480px){.pen{gap:14px}.pen-btn{width:112px}.pen-bubble{padding:12px 14px}.pen-ja{font-size:19px}.pen-zh{font-size:14px}}
-  @media(prefers-reduced-motion:reduce){.pen-hop,.pen-shake{animation:none}.pen-toast{transition:none}}
+  /* ペン師範待機動作：.pn0~.pn5 對應心情 0~5 */
+  .pn-body{transform-origin:100px 190px;animation:pnBreath 3.2s ease-in-out infinite}
+  .pn-eye,.pn-pupil,.pn-mark>*{transform-box:fill-box;transform-origin:center}
+  .pn-eye{animation:pnBlink 4.6s infinite}
+  .pn-mark{transform-box:fill-box;transform-origin:center}
+  .pn-foot{transform-origin:108px 203px}
+  .pn0 .pn-body{animation:pnBounce 1.1s ease-in-out infinite}
+  .pn0 .pn-wing{animation:pnFlap .55s ease-in-out infinite alternate}
+  .pn0 .pn-mark{animation:pnStamp 2.2s ease-in-out infinite}
+  .pn1 .pn-body{animation:pnSway 1.8s ease-in-out infinite alternate}
+  .pn1 .pn-pupil{animation:pnLook 3.6s ease-in-out infinite}
+  .pn1 .pn-mark{animation:pnDrip 1.8s ease-in infinite}
+  .pn2 .pn-pupil{animation:pnPeek 5s ease-in-out infinite}
+  .pn3 .pn-foot{animation:pnTap 2.4s ease-in-out infinite}
+  .pn3 .pn-eye{animation-duration:6.5s}
+  .pn4 .pn-body{animation:pnShake 1.6s linear infinite}
+  .pn4 .pn-wing{animation:pnFlap .16s linear infinite alternate}
+  .pn4 .pn-mark{animation:pnPulse .8s ease-in-out infinite}
+  .pn4 .pn-eye{animation:none}
+  .pn5 .pn-body{animation:pnSigh 5s ease-in-out infinite}
+  .pn5 .pn-dot{animation:pnDot 2.4s infinite}
+  @keyframes pnBreath{50%{transform:scale(1.012,.985)}}
+  @keyframes pnBounce{0%,100%{transform:scale(1.02,.97)}50%{transform:translateY(-3px) scale(.99,1.02)}}
+  @keyframes pnFlap{from{transform:rotate(calc(var(--d)*-9deg))}to{transform:rotate(calc(var(--d)*9deg))}}
+  @keyframes pnStamp{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg) scale(1.08)}}
+  @keyframes pnSway{from{transform:rotate(-3deg)}to{transform:rotate(2.5deg)}}
+  @keyframes pnLook{0%,20%,100%{transform:none}32%,55%{transform:translateX(calc(var(--d)*3px))}67%,88%{transform:translateX(calc(var(--d)*-4px))}}
+  @keyframes pnDrip{0%{transform:translateY(-5px);opacity:0}20%,60%{transform:none;opacity:1}100%{transform:translateY(16px);opacity:0}}
+  @keyframes pnPeek{0%,52%,82%,100%{transform:none}58%,74%{transform:translateX(calc(var(--d)*-7px))}}
+  @keyframes pnTap{0%,40%,56%,72%,100%{transform:none}48%,64%,80%{transform:rotate(-13deg)}}
+  @keyframes pnShake{0%,46%,100%{transform:none}4%,12%,20%,28%,36%{transform:translateX(-2.2px) scale(1.02)}8%,16%,24%,32%,40%{transform:translateX(2.2px) scale(1.02)}}
+  @keyframes pnPulse{50%{transform:scale(1.25)}}
+  @keyframes pnSigh{0%,55%,100%{transform:none}25%{transform:scale(.985,1.03)}40%{transform:scale(1.025,.955)}}
+  @keyframes pnDot{0%,10%{opacity:.12}30%,75%{opacity:1}100%{opacity:.12}}
+  @keyframes pnBlink{0%,93%,100%{transform:none}96.5%{transform:scaleY(.22)}}
+  @media(prefers-reduced-motion:reduce){[class^=pn]:is(svg) *{animation:none!important}.pen-hop,.pen-shake{animation:none}.pen-toast{transition:none}}
 </style>
 </head>
 <body>
@@ -359,7 +394,7 @@
     </div>
   </section>
 
-  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v4.0</footer>
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v4.1</footer>
 </div>
 
 <script>
@@ -2158,7 +2193,7 @@ const PEN_HELLO = [["はじめまして","我是ペン師範。一天寫一個�
    三個記憶點：愛心形白臉、朱紅道場腰帶、練完才有的花丸。
    規則：所有轉角都要圓；頭身是同一個輪廓；白色正面與輪廓等距；平靜時順毛，生氣才炸毛。 */
 function penSVG(m){
-  const H="#1f1b2e", W="#4a4368"; // 所有心情同一套顏色，情緒只靠表情、毛和姿勢
+  const H="#1f1b2e"; // 手和身體同一個黑。所有心情同一套顏色，情緒只靠表情、毛和姿勢
   const F="#ffb020", B="#ff9d0a", K="#241f45", R="#f0443e";
   const line=(d,w=5,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const el=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
@@ -2179,12 +2214,13 @@ function penSVG(m){
     return `<path d="M${mid(c[c.length-1],c[0])}${c.map((p,i)=>`Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mid(p,c[(i+1)%c.length])}`).join("")}Z" fill="${H}"/>`;
   };
   // 翅膀：鰭狀。a 是右翅角度（0=水平向外，負值往上舉），左翅鏡射
-  const fin=(t,a,k=1)=>`<path transform="${t} rotate(${a}) scale(${k} 1)" d="M0 -12.5C16 -15 40 -12 43 0C43 11 16 14 0 12.5C-10 12 -10 -12 0 -12.5Z" fill="${W}"/>`;
-  const wings=(y,a)=>fin(`translate(159 ${y})`,a)+fin(`translate(41 ${y}) scale(-1 1)`,a);
+  const fin=(t,a,k=1)=>`<path transform="${t} rotate(${a}) scale(${k} 1)" d="M0 -12.5C16 -15 40 -12 43 0C43 11 16 14 0 12.5C-10 12 -10 -12 0 -12.5Z" fill="${H}"/>`;
+  const g=(c,x,st="")=>`<g class="${c}" style="${st}">${x}</g>`; // 動作群組，實際動作寫在 CSS 的 .pnN 規則
+  const wings=(y,a)=>g("pn-wing",fin(`translate(159 ${y})`,a),`--d:1;transform-origin:159px ${y}px`)+g("pn-wing",fin(`translate(41 ${y}) scale(-1 1)`,a),`--d:-1;transform-origin:41px ${y}px`);
   const back=[wings(126,-48),"",wings(126,62),"",wings(130,28),wings(126,62)][m];
   const puff=[0,0,0,7,14,0][m];
-  const wrap=s=>`<svg viewBox="0 12 200 194" aria-hidden="true">${s}</svg>`;
-  const feet=el(70,194,26,11,F)+el(130,194,26,11,F);
+  const wrap=s=>`<svg class="pn${m}" viewBox="0 12 200 194" overflow="visible" aria-hidden="true">${s}</svg>`;
+  const feet=el(70,194,26,11,F)+g("pn-foot",el(130,194,26,11,F));
   const base=back+body(puff);
   // 朱紅腰帶：道場的標誌，每個心情都繫著。要繫在腰上、下方露出白肚子，太寬或太低會像內褲
   const band=soft("M36.5 142Q100 157 163.5 142L163.5 148Q100 163 36.5 148Z",R,9);
@@ -2193,8 +2229,8 @@ function penSVG(m){
   // 不理你：背對著坐下，只看得到背影
   if(m===5) return wrap(
     `<ellipse cx="44" cy="195" rx="20" ry="9" fill="${F}"/><ellipse cx="156" cy="195" rx="20" ry="9" fill="${F}"/>`+
-    `<g transform="translate(0 12)">${wings(124,66)+body(0)+band}</g>`+soft("M91 191Q100 180 109 191Q100 201 91 191Z",W,6)+
-    [84,100,116].map(x=>`<circle cx="${x}" cy="24" r="4.5" fill="${H}"/>`).join(""));
+    `<g transform="translate(0 12)">${g("pn-body",wings(124,66)+body(0)+band)}</g>`+
+    [84,100,116].map((x,i)=>`<circle class="pn-dot" style="animation-delay:${i*.35}s" cx="${x}" cy="24" r="4.5" fill="${H}"/>`).join(""));
   const front=`<path d="M100 75C91 75 90 57 73 57C56 57 47 75 46 97C45 116 42 132 44 150C46 168 70 178 100 178C130 178 154 168 156 150C158 132 155 116 154 97C153 75 144 57 127 57C110 57 109 75 100 75Z" fill="#fff"/>`;
   // 情緒只靠眼睛：墨色眼框 + 白眼底 + 黑眼珠，不畫眉毛、不畫腮紅
   // [眼型骨架, 眼珠 x, y, mirror]；以眼睛中心為原點，右眼鏡射（mirror=0 表示兩眼看同一側）
@@ -2207,16 +2243,16 @@ function penSVG(m){
     ["M-10 -4.5L9 6C7 9 3 10 -1 9.5C-7 8 -10.5 2 -10 -4.5Z",2,4.5,1],                 // 斜切眼：暴怒
   ][m];
   const eyes=[[70,1],[130,-1]].map(([x,d])=>
-    `<g transform="translate(${x} 95) scale(${d} 1)">${soft(shape,K,15.5)+soft(shape,"#fff",9.1)}<circle cx="${mirror?px:px*d}" cy="${py}" r="4.6" fill="${K}"/></g>`).join("");
+    `<g transform="translate(${x} 95) scale(${d} 1)"><g class="pn-eye">${soft(shape,K,15.5)+soft(shape,"#fff",9.1)}<circle class="pn-pupil" style="--d:${d}" cx="${mirror?px:px*d}" cy="${py}" r="4.6" fill="${K}"/></g></g>`).join("");
   const beak = m===0 ? soft("M89 107Q100 100 111 107Q110 126 100 126Q90 126 89 107Z",B,5)+soft("M94.5 112Q100 113.5 105.5 112Q104.5 121 100 121Q95.5 121 94.5 112Z",R,3)
     : m===1 ? soft("M95 110Q102 104 109 110Q109 119 102 119Q95 119 95 110Z",B,4)+el(102,113.5,3.4,3,"#a8301f")
     : soft("M93.5 114.5Q94.5 106 100 106Q105.5 106 106.5 114.5Q100 110 93.5 114.5Z",B,5);
   // 花丸：日本老師批改作業的「很棒」記號，今天練完才會出現
-  const maru = m!==0 ? "" : `<g transform="translate(178 42) rotate(-8) scale(.95) translate(-100 -150)">`+line("M100 150C100 146 105 146 105 150.5C105 156 96 156.5 95 150C94 142 107 140 110 149C112 159 100 164 92 158",3.4,R)+line("M"+Array.from({length:9},(_,i)=>{ const a=i*Math.PI/4; return (i?"A6.4 6.4 0 0 1 ":"")+(100+14*Math.cos(a)).toFixed(1)+" "+(150+14*Math.sin(a)).toFixed(1); }).join("")+"Z",3.4,R)+`</g>`;
-  const arms = m===1 ? fin("translate(42 119) scale(-1 1)",157,1.3)+fin("translate(158 119)",157,1.3) : m!==3 ? "" : fin("translate(40 124) scale(-1 1)",174,1.62)+fin("translate(160 124)",170,1.62);
+  const maru = m!==0 ? "" : `<g transform="translate(184 38) rotate(-8) scale(.95) translate(-100 -150)">`+line("M100 150C100 146 105 146 105 150.5C105 156 96 156.5 95 150C94 142 107 140 110 149C112 159 100 164 92 158",3.4,R)+line("M"+Array.from({length:9},(_,i)=>{ const a=i*Math.PI/4; return (i?"A6.4 6.4 0 0 1 ":"")+(100+14*Math.cos(a)).toFixed(1)+" "+(150+14*Math.sin(a)).toFixed(1); }).join("")+"Z",3.4,R)+`</g>`;
+  const arms = m===1 ? fin("translate(42 119) scale(-1 1)",157,1.3)+fin("translate(158 119)",157,1.3) : m!==3 ? "" : fin("translate(40 124) scale(-1 1)",174,1.62)+fin("translate(160 124)",170,1.62)+`<g transform="translate(160 124) rotate(170)">${line("M38 -13Q68 -10 69.5 0Q69 9 40 12.5",2.6,"#fff")}</g>` /* 白線只畫在兩手交疊處 */;
   const extra = m===1 ? soft("M172 48Q165 58 165 62A7 7 0 0 0 179 62Q179 58 172 48Z","#4cc3ff",2) : m!==4 ? "" : line("M173 26q6 1 6 -6M191 26q-6 1 -6 -6M173 34q6 -1 6 6M191 34q-6 -1 -6 6",4,R);
-  const all=base+front+eyes+beak+belt+maru+arms;
-  return wrap((m===1 ? feet+`<g transform="rotate(5 100 190)">${all}</g>` : feet+all)+extra);
+  const all=g("pn-body",base+front+eyes+beak+belt+arms);
+  return wrap((m===1 ? feet+`<g transform="rotate(5 100 190)">${all}</g>` : feet+all)+g("pn-mark",maru+extra));
 }
 
 const penDemo = (()=>{ const v=new URLSearchParams(location.search).get("penguin"); return /^[0-5]$/.test(v||"") ? +v : null; })();
