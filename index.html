@@ -5,266 +5,171 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>假名練習所｜かな道場 — 日文五十音手寫練習</title>
 <meta name="description" content="免費線上日文五十音練習：手寫描摹、發音朗讀、填空遊戲，205 個好記單字涵蓋清音、濁音、拗音。">
-<meta name="theme-color" content="#d4502e">
+<meta name="theme-color" content="#f7f3e9">
 <meta property="og:title" content="假名練習所｜かな道場">
-<meta property="og:description" content="手寫描摹 × 發音朗讀 × 填空遊戲，用有梗的單字記住每個假名。">
+<meta property="og:description" content="一天寫一個單字就好。沒來的話，ペン師範會不高興。">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✍️</text></svg>">
+<meta property="og:url" content="https://kanastudyeveryday.netlify.app/">
+<meta property="og:image" content="https://kanastudyeveryday.netlify.app/og.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="假名練習所">
 <style>
   :root{
-    --ink:#2b2724;
-    --paper:#f7f3e9;
-    --paper-line:#e6ddc7;
-    --grid:#d8cbab;
-    --vermilion:#d4502e;
-    --vermilion-soft:#e8917a;
-    --seal:#c0392b;
-    --jade:#3a7d6e;
-    --gold:#c79a3a;
-    --shadow:rgba(43,39,36,.12);
+    --ink:#1f1b2e; --muted:#665d70; --paper:#f7f3e9; --card:#fffdf8; --line:#ddd3c0;
+    --red:#d63a2c; --red-soft:#eda093; --green:#2b7567; --amber:#ffb020;
+    --r:18px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{-webkit-text-size-adjust:100%}
   body{
-    font-family:"Hiragino Sans","Yu Gothic UI","PingFang TC","Microsoft JhengHei",sans-serif;
-    background:
-      repeating-linear-gradient(0deg,transparent,transparent 31px,var(--paper-line) 31px,var(--paper-line) 32px),
-      var(--paper);
-    color:var(--ink);
-    line-height:1.7;
-    min-height:100vh;
+    font-family:"Hiragino Sans","Yu Gothic UI","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;
+    background:var(--paper);color:var(--ink);line-height:1.6;min-height:100vh;min-height:100dvh;
   }
-  .wrap{max-width:920px;margin:0 auto;padding:0 18px 80px}
+  button{appearance:none;font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  [hidden]{display:none!important}
+  svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .wrap{max-width:720px;margin:0 auto;padding:0 18px}
 
-  /* ---- Header ---- */
-  header{
-    text-align:center;
-    padding:46px 0 28px;
-    position:relative;
-  }
-  .seal{
-    display:inline-block;
-    background:var(--seal);
-    color:#fff;
-    font-weight:700;
-    letter-spacing:.35em;
-    padding:6px 14px 6px 18px;
-    border-radius:5px;
-    font-size:13px;
-    transform:rotate(-3deg);
-    box-shadow:2px 3px 0 rgba(192,57,43,.35);
-    margin-bottom:14px;
-  }
-  h1{
-    font-size:clamp(38px,8vw,62px);
-    font-weight:800;
-    letter-spacing:.08em;
-    line-height:1.1;
-  }
-  h1 .jp{color:var(--vermilion)}
-  .subtitle{margin-top:8px;font-size:15px;color:#8a7e6b;letter-spacing:.05em}
+  /* 頁首 */
+  .top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 0 4px}
+  h1{font-size:21px;font-weight:800;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+  .seal{background:var(--red);color:#fff;font-size:12px;letter-spacing:.12em;padding:4px 8px;border-radius:6px;transform:rotate(-3deg)}
+  .icon-btn{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+  .icon-btn:active{background:var(--line)}
 
-  /* ---- Mode tabs ---- */
-  .tabs{
-    display:flex;
-    gap:10px;
-    justify-content:center;
-    flex-wrap:wrap;
-    margin:26px 0 8px;
-  }
-  .tab{
-    appearance:none;border:2px solid var(--ink);background:var(--paper);
-    color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;
-    padding:9px 20px;border-radius:30px;cursor:pointer;
-    transition:transform .12s,background .12s,color .12s;
-    box-shadow:2px 2px 0 var(--ink);
-  }
-  .tab:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
-  .tab:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
-  .tab.active{background:var(--ink);color:var(--paper)}
-  .tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-
-  .toolbar{
-    display:flex;gap:14px;justify-content:center;align-items:center;
-    flex-wrap:wrap;margin:14px 0 30px;font-size:14px;color:#7a6f5d;
-  }
-  .toolbar label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
-  .toolbar select{
-    font-family:inherit;font-size:14px;border:2px solid var(--grid);
-    background:#fff;border-radius:8px;padding:5px 10px;color:var(--ink);cursor:pointer;
-  }
-  .toolbar input[type=checkbox]{width:17px;height:17px;accent-color:var(--vermilion);cursor:pointer}
-
-  /* ---- Card ---- */
-  .card{
-    background:#fffdf7;
-    border:2px solid var(--ink);
-    border-radius:16px;
-    padding:26px 24px 30px;
-    box-shadow:6px 7px 0 var(--shadow);
-    margin-bottom:24px;
-  }
-
-  /* ---- Word display ---- */
-  .word-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px}
-  .word-romaji{font-size:14px;color:var(--jade);font-weight:700;letter-spacing:.12em}
-  .word-meaning{font-size:22px;font-weight:800}
-  .word-meaning .en{font-size:14px;color:#9a8d78;font-weight:600;margin-left:8px}
-  .mnemonic{
-    background:var(--paper);
-    border-left:4px solid var(--gold);
-    padding:8px 14px;border-radius:0 8px 8px 0;
-    font-size:14.5px;color:#6b5f4d;margin:12px 0 22px;
-  }
-  .mnemonic b{color:var(--vermilion)}
-
-  /* ---- Speak button ---- */
-  .speak-btn{
-    appearance:none;font-family:inherit;font-size:14px;font-weight:700;
-    display:inline-flex;align-items:center;gap:6px;
-    background:var(--jade);color:#fff;border:2px solid var(--ink);
-    padding:6px 14px;border-radius:30px;cursor:pointer;
-    box-shadow:2px 2px 0 var(--ink);transition:transform .1s,box-shadow .1s;
-  }
-  .speak-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
-  .speak-btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
-  .speak-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  .speak-btn.speaking{animation:ring .6s ease-in-out infinite}
-  .speak-btn:disabled{opacity:.4;cursor:not-allowed}
-  @keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
-  .speak-note{font-size:12px;color:#b0a48f;text-align:center;margin-top:4px}
-
-  /* ---- Practice grid (原稿用紙) ---- */
-  .kana-row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
-  .kana-cell{
-    display:flex;flex-direction:column;align-items:center;gap:7px;
-    -webkit-user-select:none;user-select:none;
-    -webkit-touch-callout:none;
-    -webkit-tap-highlight-color:transparent;
-  }
-  .gen-square{
-    --s:var(--cell, 200px);
-    width:var(--s);height:var(--s);position:relative;
-    background:#fff;border:2px solid var(--vermilion-soft);border-radius:6px;
-    box-shadow:inset 0 0 0 1px #fff;
-  }
-  .gen-square::before,.gen-square::after{
-    content:"";position:absolute;background:repeating-linear-gradient(var(--dir),var(--vermilion-soft) 0 5px,transparent 5px 11px);opacity:.55;
-  }
-  .gen-square::before{--dir:90deg;top:50%;left:6px;right:6px;height:1px;transform:translateY(-.5px)}
-  .gen-square::after{--dir:0deg;left:50%;top:6px;bottom:6px;width:1px;transform:translateX(-.5px)}
-  .ghost{
-    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-size:calc(var(--s) * 0.62);color:rgba(212,80,46,.16);font-weight:400;pointer-events:none;
-    transition:opacity .2s;
-    -webkit-user-select:none;user-select:none;
-  }
-  .gen-square canvas{
-    position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;
-    touch-action:none;border-radius:4px;
-    -webkit-user-select:none;user-select:none;
-    -webkit-touch-callout:none;
-    -webkit-tap-highlight-color:transparent;
-  }
-  .cell-romaji{font-size:13px;color:#9a8d78;font-weight:700;letter-spacing:.08em}
-
-  .actions{display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap}
-  .btn{
-    appearance:none;font-family:inherit;font-weight:700;font-size:15px;
-    padding:11px 24px;border-radius:30px;cursor:pointer;border:2px solid var(--ink);
-    transition:transform .12s,box-shadow .12s;box-shadow:3px 3px 0 var(--ink);
-  }
-  .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
-  .btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
-  .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  .btn-primary{background:var(--vermilion);color:#fff}
-  .btn-ghost{background:#fffdf7;color:var(--ink)}
-  .btn-sm{padding:8px 16px;font-size:14px}
-  .btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:3px 3px 0 var(--ink)}
-
-  /* ---- Word navigator ---- */
-  .nav-bar{
-    display:flex;align-items:center;justify-content:center;gap:12px;
-    flex-wrap:wrap;margin-bottom:18px;
-  }
-  .nav-jump{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:#7a6f5d;font-weight:700}
-  .nav-jump select{
-    font-family:inherit;font-size:14px;font-weight:700;border:2px solid var(--ink);
-    background:#fff;border-radius:8px;padding:6px 10px;color:var(--ink);cursor:pointer;
-    max-width:200px;box-shadow:2px 2px 0 var(--ink);
-  }
-  .nav-jump select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  .nav-counter{font-size:13px;color:#9a8d78;font-weight:700;letter-spacing:.04em}
-
-  /* ---- Quiz mode ---- */
-  .quiz-prompt{text-align:center;margin-bottom:8px}
-  .quiz-q{font-size:15px;color:#8a7e6b;letter-spacing:.05em}
-  .quiz-display{
-    font-size:clamp(40px,9vw,58px);font-weight:800;text-align:center;
-    letter-spacing:.06em;margin:6px 0 4px;
-  }
-  .quiz-display .blank{
-    color:var(--vermilion);border-bottom:5px solid var(--vermilion);
-    padding:0 4px;animation:pulse 1.4s ease-in-out infinite;
-  }
-  @keyframes pulse{50%{opacity:.4}}
-  .quiz-hint{text-align:center;font-size:14px;color:var(--jade);font-weight:700;margin-bottom:22px}
-  .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;max-width:520px;margin:0 auto}
-  .opt{
-    appearance:none;font-family:inherit;font-size:34px;font-weight:700;
-    background:#fff;border:2px solid var(--ink);border-radius:12px;
-    padding:14px 0;cursor:pointer;color:var(--ink);
-    box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s;
-  }
-  .opt:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
-  .opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  .opt.correct{background:var(--jade);color:#fff;border-color:var(--jade);box-shadow:3px 3px 0 #275a4f;animation:pop .3s}
-  .opt.wrong{background:var(--vermilion);color:#fff;border-color:var(--vermilion);box-shadow:3px 3px 0 #9c3a22}
-  .opt:disabled{cursor:default}
-  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
-  .feedback{text-align:center;font-size:17px;font-weight:800;min-height:30px;margin-top:20px}
-  .feedback.ok{color:var(--jade)}
-  .feedback.no{color:var(--vermilion)}
-  .score{text-align:center;font-size:14px;color:#8a7e6b;margin-top:6px}
-
-  .progress{
-    display:flex;align-items:center;justify-content:center;gap:12px;
-    margin-bottom:18px;font-size:13px;color:#9a8d78;font-weight:700;letter-spacing:.05em;
-  }
-  .progress .bar{flex:1;max-width:260px;height:8px;background:var(--paper-line);border-radius:99px;overflow:hidden}
-  .progress .bar i{display:block;height:100%;background:var(--vermilion);border-radius:99px;transition:width .3s}
-
-  footer{text-align:center;font-size:12.5px;color:#a99c87;margin-top:40px;letter-spacing:.05em}
-
-  @media(max-width:480px){
-    .gen-square{--s:var(--cell, 150px)}
-    .nav-jump select{max-width:150px}
-  }
-
-  /* ---- Size slider ---- */
-  .size-ctl{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#7a6f5d}
-  .size-ctl input[type=range]{
-    width:120px;accent-color:var(--vermilion);cursor:pointer;
-  }
-
-  /* ---- ペン師範（情勒企鵝）---- */
-  .pen{display:flex;align-items:center;justify-content:center;gap:18px;max-width:560px;margin:4px auto 0}
-  .pen-btn{appearance:none;border:0;background:none;padding:0;cursor:pointer;flex:0 0 auto;width:150px;border-radius:20px;-webkit-tap-highlight-color:transparent}
-  .pen-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  .pen svg,.pen-toast svg{display:block;width:100%;height:auto}
-  .pen-bubble{position:relative;flex:1;background:#fffdf7;border:2px solid var(--ink);border-radius:16px;padding:14px 18px;min-height:112px}
-  .pen-bubble::before{content:"";position:absolute;left:-9px;top:50%;width:14px;height:14px;background:#fffdf7;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-50%) rotate(45deg)}
-  .pen-ja{font-size:22px;font-weight:800;line-height:1.35}
-  .pen-zh{font-size:15px;line-height:1.6}
-  .pen-streak{font-size:13px;font-weight:700;color:#7a6f5d;margin-top:6px}
-  .pen-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,160%);display:flex;align-items:center;gap:12px;background:#fffdf7;color:var(--ink);border:2px solid var(--ink);border-radius:18px;padding:8px 20px 8px 12px;font-size:15px;font-weight:700;white-space:nowrap;visibility:hidden;transition:transform .35s,visibility .35s;z-index:20;pointer-events:none}
+  /* 企鵝 */
+  .pen{display:flex;align-items:center;gap:16px;margin:4px 0 14px}
+  .pen-btn{flex:0 0 auto;width:96px;border-radius:20px}
+  .pen svg,.pen-toast svg,.result-art svg{display:block;width:100%;height:auto}
+  .pen-bubble{position:relative;flex:1;background:var(--card);border:2px solid var(--ink);border-radius:var(--r);padding:10px 14px}
+  .pen-bubble::before{content:"";position:absolute;left:-8px;top:50%;width:12px;height:12px;background:var(--card);border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-50%) rotate(45deg)}
+  .pen-ja{font-size:17px;font-weight:800;line-height:1.35}
+  .pen-zh{font-size:14px;line-height:1.5}
+  .pen-streak{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:3px}
+  .pen-toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-180%);display:flex;align-items:center;gap:12px;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:var(--r);padding:6px 20px 6px 12px;font-size:15px;font-weight:700;white-space:nowrap;visibility:hidden;transition:transform .35s,visibility .35s;z-index:20;pointer-events:none}
   .pen-toast.show{transform:translate(-50%,0);visibility:visible}
   .pen-toast span:first-child{width:52px}
   .pen-hop{animation:penhop .5s ease-out 2}
   .pen-shake{animation:penshake .35s linear 2}
   @keyframes penhop{40%{transform:translateY(-14px)}}
   @keyframes penshake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-  @media(max-width:480px){.pen{gap:14px}.pen-btn{width:112px}.pen-bubble{padding:12px 14px}.pen-ja{font-size:19px}.pen-zh{font-size:14px}}
+
+  /* 切換 */
+  .modes{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin-bottom:12px}
+  .seg{display:flex;background:#ebe4d4;border-radius:14px;padding:4px}
+  .seg button{flex:1;min-height:40px;border-radius:11px;font-size:15px;font-weight:700;color:var(--muted);padding:0 8px;white-space:nowrap}
+  .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+  .card{background:var(--card);border:2px solid var(--ink);border-radius:var(--r);padding:8px 16px 18px}
+
+  /* 單字 */
+  .word-nav{display:flex;align-items:center;justify-content:space-between;margin:0 -8px}
+  .pick{min-height:44px;padding:0 14px;border-radius:22px;font-size:14px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+  .pick b{color:var(--ink)}
+  .pick svg.i{width:16px;height:16px}
+  .word{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .word-zh{font-size:25px;font-weight:800;line-height:1.25}
+  .word-sub{font-size:14px;color:var(--muted)}
+  .speak-btn{flex:none;width:48px;height:48px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center}
+  .speak-btn:active{transform:scale(.94)}
+  .speak-btn.speaking{box-shadow:0 0 0 5px rgba(43,117,103,.25)}
+  .mnemonic{font-size:14px;line-height:1.55;color:var(--muted);margin:6px 0 14px}
+  .mnemonic b{color:var(--red)}
+
+  /* 手寫格：--cell 由設定決定 */
+  .kana-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;--cell:min(220px,calc(50% - 6px))}
+  .kana-row[data-size=s]{--cell:min(150px,calc((100% - 24px)/3))}
+  .kana-row[data-size=l]{--cell:min(330px,100%)}
+  .kana-cell{width:var(--cell);text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .gen-square{position:relative;width:100%;aspect-ratio:1;background:#fff;border:2px solid var(--red-soft);border-radius:12px;overflow:hidden}
+  .gen-square::before,.gen-square::after{content:"";position:absolute;opacity:.5}
+  .gen-square::before{top:50%;left:6px;right:6px;border-top:1.5px dashed var(--red-soft)}
+  .gen-square::after{left:50%;top:6px;bottom:6px;border-left:1.5px dashed var(--red-soft)}
+  .ghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(214,58,44,.2);pointer-events:none;line-height:1}
+  .gen-square canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none;z-index:1}
+  .kana-say{min-height:36px;min-width:56px;padding:0 12px;font-size:16px;font-weight:700;color:var(--muted);border-radius:18px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+  .kana-say svg.i{width:15px;height:15px}
+  .blind .ghost,.blind .kana-say{visibility:hidden}
+
+  /* 底部操作列：手機拇指區，永遠看得到 */
+  .bar{position:sticky;bottom:0;z-index:10;display:flex;gap:8px;align-items:stretch;margin:0 -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 14px)}
+  .tool{width:58px;min-height:54px;border-radius:14px;background:#ebe4d4;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .tool:active{background:var(--line)}
+  .tool[aria-pressed=true]{background:var(--ink);color:#fff}
+  .go{flex:1;min-height:54px;border-radius:14px;background:var(--ink);color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
+  .go.ready{background:var(--red)}
+  .go:active{transform:translateY(1px)}
+  .go:disabled{background:#ebe4d4;color:var(--muted);cursor:default;transform:none}
+  .go.sub{background:#ebe4d4;color:var(--ink)}
+
+  /* 填空 */
+  #quizCard{padding-top:16px}
+  .progress{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+  .progress i{flex:1;height:8px;background:#ebe4d4;border-radius:99px;overflow:hidden}
+  .progress i::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--red);border-radius:99px;transition:width .3s}
+  .quiz-display{font-size:clamp(38px,11vw,58px);font-weight:800;text-align:center;line-height:1.3;margin:16px 0 2px}
+  .blank{display:inline-grid;place-items:center;width:1.3em;height:1.3em;line-height:1;vertical-align:-.2em;border:3px dashed var(--red);border-radius:12px;margin:0 3px}
+  .blank.fill{border-style:solid;color:var(--red)}
+  .blank.fill.ok{border-color:var(--green);color:var(--green)}
+  .quiz-hint{text-align:center;font-size:15px;color:var(--muted);margin-bottom:18px}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:460px;margin:0 auto}
+  .opt{font-size:34px;font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:14px;min-height:76px}
+  .opt:active{background:#f3ecdc}
+  .opt.correct{background:var(--green);color:#fff;border-color:var(--green)}
+  .opt.wrong{background:var(--red);color:#fff;border-color:var(--red)}
+  .opt:disabled{cursor:default}
+  .opt:disabled:not(.correct,.wrong){opacity:.4}
+  .feedback{text-align:center;font-size:16px;font-weight:800;min-height:28px;margin-top:14px}
+  .feedback.ok{color:var(--green)}
+  .feedback.no{color:var(--red)}
+  .result{text-align:center}
+  .result-art{width:150px;margin:4px auto 6px}
+  .result h2{font-size:26px}
+  .result>p{color:var(--muted)}
+  .miss{list-style:none;text-align:left;margin-top:16px;border-top:2px solid #ebe4d4}
+  .miss li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:2px solid #ebe4d4}
+  .miss b{font-size:21px}
+  .miss span{flex:1;color:var(--muted);font-size:14px}
+  .mini{min-height:44px;padding:0 14px;border-radius:12px;background:#ebe4d4;font-size:14px;font-weight:700}
+
+  /* 對話框：手機從底部滑出 */
+  dialog{border:0;color:inherit;background:var(--card);width:100%;max-width:560px;max-height:86vh;max-height:86dvh;margin:auto auto 0;border-radius:24px 24px 0 0;padding:0 18px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+  dialog::backdrop{background:rgba(31,27,46,.5)}
+  .dlg-head{position:sticky;top:0;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px;z-index:1}
+  .dlg-head h2{font-size:19px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chips button{min-height:44px;min-width:44px;padding:0 13px;border-radius:14px;background:#ebe4d4;font-weight:700;font-size:15px}
+  .chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+  .dlg-note{font-size:14px;color:var(--muted);margin-bottom:10px}
+  .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+  .words button{position:relative;text-align:left;border:2px solid var(--line);border-radius:12px;padding:8px 28px 8px 12px;min-height:58px;line-height:1.35}
+  .words button[aria-current=true]{border-color:var(--ink);background:#fff3d6}
+  .words b{display:block;font-size:17px}
+  .words small{color:var(--muted);font-size:13px}
+  .words .done::after{content:"";position:absolute;right:10px;top:14px;width:7px;height:12px;border:solid var(--green);border-width:0 3px 3px 0;transform:rotate(42deg);border-radius:1px}
+  .field{padding:12px 0;border-top:2px solid #ebe4d4}
+  .field p{font-weight:700;margin-bottom:8px}
+  .speak-warn{font-size:13px;color:var(--red);margin-top:8px}
+
+  footer{text-align:center;font-size:12.5px;color:var(--muted);padding:6px 0 22px}
+
+  @media(min-width:640px){
+    h1{font-size:26px}
+    .top{padding-top:22px}
+    .pen{justify-content:center;margin-bottom:20px}
+    .pen-btn{width:140px}
+    .pen-bubble{flex:0 1 400px;padding:14px 18px}
+    .pen-ja{font-size:21px}.pen-zh{font-size:15px}
+    .card{padding:12px 28px 26px}
+    .options{grid-template-columns:repeat(4,1fr)}
+    dialog{margin:auto;border-radius:24px}
+    .opt:hover:enabled{background:#fff3d6}
+    .words button:hover{border-color:var(--ink)}
+  }
+
   /* ペン師範待機動作：.pn0~.pn5 對應心情 0~5 */
   .pn-body{transform-origin:100px 190px;animation:pnBreath 3.2s ease-in-out infinite}
   .pn-pupil,.pn-mark>*{transform-box:fill-box;transform-origin:center}
@@ -308,10 +213,9 @@
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="seal">かな道場</div>
-    <h1>假名<span class="jp">練習所</span></h1>
-    <p class="subtitle">看著描、動手寫、玩填空 — 用好記又有梗的單字記住每個假名</p>
+  <header class="top">
+    <h1><span class="seal" lang="ja">かな道場</span>假名練習所</h1>
+    <button class="icon-btn" id="setBtn" aria-label="設定"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
   </header>
 
   <section class="pen" aria-label="ペン師範">
@@ -323,82 +227,68 @@
   </section>
   <div class="pen-toast" id="penToast" role="status"><span id="penToastArt"></span><span id="penToastText"></span></div>
 
-  <div class="tabs" id="modeTabs">
-    <button class="tab active" data-mode="write">✍️ 手寫練習</button>
-    <button class="tab" data-mode="quiz">🎯 填空遊戲</button>
+  <div class="modes">
+    <div class="seg" id="modeSeg" role="group" aria-label="練習方式"><button data-v="write">手寫</button><button data-v="quiz">填空</button></div>
+    <div class="seg" id="scriptSeg" role="group" aria-label="假名種類"><button data-v="hira">平假名</button><button data-v="kata">片假名</button></div>
   </div>
 
-  <div class="toolbar">
-    <label>字典：
-      <select id="scriptSel">
-        <option value="hira">平假名 ひらがな</option>
-        <option value="kata">片假名 カタカナ</option>
-      </select>
-    </label>
-    <label id="ghostWrap"><input type="checkbox" id="ghostChk" checked> 顯示描寫範本</label>
-    <span class="size-ctl" id="sizeWrap">
-      格子大小
-      <input type="range" id="sizeRange" min="120" max="320" step="10" value="200" aria-label="調整手寫格子大小">
-      <span id="sizeVal">200</span>
-    </span>
-  </div>
-
-  <!-- WRITE MODE -->
-  <section id="writeView">
-    <div class="nav-bar">
-      <button class="btn btn-ghost btn-sm" id="prevWordBtn">← 上一個</button>
-      <span class="nav-jump">
-        跳到
-        <select id="wJump" aria-label="跳到指定單字"></select>
-      </span>
-      <button class="btn btn-ghost btn-sm" id="nextNavBtn">下一個 →</button>
-    </div>
-    <div class="card">
-      <div class="word-head">
-        <span class="word-romaji" id="wRomaji"></span>
-        <span class="word-meaning" id="wMeaning"></span>
-      </div>
-      <div style="display:flex;justify-content:center;margin:10px 0 4px">
-        <button class="speak-btn" id="wSpeak">🔊 播放發音</button>
-      </div>
-      <div class="speak-note" id="speakStatus"></div>
-      <div class="mnemonic" id="wMnemonic"></div>
-      <div class="kana-row" id="kanaRow"></div>
-      <div class="actions">
-        <button class="btn btn-ghost" id="undoBtn">↩️ 復原一筆</button>
-        <button class="btn btn-ghost" id="clearBtn">🧽 全部擦掉</button>
-        <button class="btn btn-primary" id="nextWordBtn">下一個單字 →</button>
-      </div>
-    </div>
-    <p class="score" id="wHint"><span id="wCounter"></span>　·　用滑鼠或手指在紅色格子裡描寫，淡色範本字會引導你。</p>
-  </section>
-
-  <!-- QUIZ MODE -->
-  <section id="quizView" style="display:none">
-    <div class="card">
-      <div class="progress">
-        <span id="qCount">第 1 題</span>
-        <span class="bar"><i id="qBar" style="width:0%"></i></span>
-        <span id="qScore">0 分</span>
-      </div>
-      <div class="quiz-prompt">
-        <div class="quiz-q">這個單字缺了一個假名，該填哪個？</div>
-        <div class="quiz-display" id="qWord"></div>
-        <div class="quiz-hint" id="qHint"></div>
-        <div style="display:flex;justify-content:center;margin-top:6px">
-          <button class="speak-btn" id="qSpeak" style="display:none">🔊 聽完整單字</button>
+  <main>
+    <section id="writeView">
+      <div class="card">
+        <div class="word-nav">
+          <button class="icon-btn" id="prevBtn" aria-label="上一個單字"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="pick" id="pickBtn" aria-haspopup="dialog"><span id="wCounter"></span><svg class="i" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+          <button class="icon-btn" id="skipBtn" aria-label="跳過這個單字"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
+        <div class="word">
+          <div><p class="word-zh" id="wMeaning"></p><p class="word-sub" id="wSub"></p></div>
+          <button class="speak-btn" id="wSpeak" aria-label="播放單字發音"><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 010 6M18.3 6.5a8 8 0 010 11"/></svg></button>
+        </div>
+        <p class="mnemonic" id="wMnemonic"></p>
+        <div class="kana-row" id="kanaRow"></div>
       </div>
-      <div class="options" id="qOptions"></div>
-      <div class="feedback" id="qFeedback"></div>
-    </div>
-    <div class="actions">
-      <button class="btn btn-primary" id="qNextBtn" style="display:none">下一題 →</button>
-    </div>
-  </section>
+      <div class="bar">
+        <button class="tool" id="undoBtn"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a5.5 5.5 0 010 11h-3"/></svg>復原</button>
+        <button class="tool" id="clearBtn"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg>重寫</button>
+        <button class="tool" id="ghostBtn"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>範本</button>
+        <button class="go" id="nextBtn">下一個</button>
+      </div>
+    </section>
 
-  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v4.2</footer>
+    <section id="quizView" hidden>
+      <div class="card" id="quizCard">
+        <div id="quizPlay">
+          <div class="progress"><span id="qCount"></span><i id="qBar"></i><span id="qScore"></span></div>
+          <p class="quiz-display" id="qWord" lang="ja"></p>
+          <p class="quiz-hint" id="qHint"></p>
+          <div class="options" id="qOptions"></div>
+          <p class="feedback" id="qFeedback" role="status"></p>
+        </div>
+        <div class="result" id="quizResult" hidden></div>
+      </div>
+      <div class="bar">
+        <button class="tool" id="qSpeak"><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 010 6M18.3 6.5a8 8 0 010 11"/></svg>再聽</button>
+        <button class="go" id="qNext"></button>
+      </div>
+    </section>
+  </main>
+
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v5.0</footer>
 </div>
+
+<dialog id="pickDlg" aria-labelledby="pickTitle">
+  <div class="dlg-head"><h2 id="pickTitle">選單字</h2><button class="icon-btn" data-close aria-label="關閉"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="chips" id="filterChips" role="group" aria-label="練習範圍"></div>
+  <p class="dlg-note" id="pickNote"></p>
+  <div class="words" id="wordList" lang="ja"></div>
+</dialog>
+
+<dialog id="setDlg" aria-labelledby="setTitle">
+  <div class="dlg-head"><h2 id="setTitle">設定</h2><button class="icon-btn" data-close aria-label="關閉"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="field"><p>手寫格大小</p><div class="seg" id="sizeSeg" role="group" aria-label="手寫格大小"><button data-v="s">小</button><button data-v="m">中</button><button data-v="l">大</button></div></div>
+  <div class="field"><p>發音速度</p><div class="seg" id="rateSeg" role="group" aria-label="發音速度"><button data-v="0.6">慢</button><button data-v="0.85">標準</button><button data-v="1">自然</button></div>
+    <p class="speak-warn" id="speakStatus" role="status" hidden></p></div>
+</dialog>
 
 <script>
 /* ============ 單字庫：好記 / 有梗 ============ */
@@ -700,7 +590,7 @@ const WORDS = {
     },
     {
       "kana": "ろうそく",
-      "romaji": "rousoku",
+      "romaji": "rōsoku",
       "zh": "蠟燭",
       "en": "candle",
       "mn": "ろ 一筆繞下像蠟燭流下的蠟。"
@@ -1844,339 +1734,225 @@ const WORDS = {
   ]
 };
 
-/* ============ 狀態 ============ */
-let mode = "write";
-let script = "hira";
-let showGhost = true;
-let wIndex = 0;
-const canvases = [];
 
+/* ============ 狀態（存在這台裝置的瀏覽器）============ */
 const $ = id => document.getElementById(id);
+const STORE = "kana-state";
+const S = Object.assign({mode:"write",script:"hira",filter:"all",ghost:true,size:"m",rate:.85,at:{},done:{}},
+  (()=>{ try{ return JSON.parse(localStorage.getItem(STORE))||{}; }catch(e){ return {}; } })());
+function save(){ try{ localStorage.setItem(STORE,JSON.stringify(S)); }catch(e){} }
+const isDone = w => (S.done[S.script]||[]).includes(w.kana);
+
+/* ============ 練習範圍 ============ */
+const ROWS = {あ:"あいうえお",か:"かきくけこ",さ:"さしすせそ",た:"たちつてと",な:"なにぬねの",は:"はひふへほ",ま:"まみむめも",や:"やゆよ",ら:"らりるれろ",わ:"わをん"};
+const SMALL = "ゃゅょっぁぃぅぇぉ";
+const FILTERS = [["all","全部"],...Object.keys(ROWS).map(k=>[k,k+"行"]),["daku","濁音・半濁音"],["yo","拗音"]];
+// 片假名轉平假名後再比對，兩套假名共用同一組範圍
+const toHira = t => [...t].map(c=>c>="ァ"&&c<="ヶ" ? String.fromCharCode(c.charCodeAt(0)-96) : c).join("");
+const CHARS = Object.assign({daku:"がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ",yo:"ゃゅょ"},ROWS);
+function words(filter=S.filter){
+  const all = WORDS[S.script];
+  return filter==="all" ? all : all.filter(w=>[...toHira(w.kana)].some(c=>CHARS[filter].includes(c)));
+}
+function filterName(){ const n=FILTERS.find(f=>f[0]===S.filter)[1]; return S.script==="kata" ? n.replace(/^(.)行$/,(_,c)=>String.fromCharCode(c.charCodeAt(0)+96)+"行") : n; }
+function current(){ const l=words(); return Math.max(0,l.findIndex(w=>w.kana===S.at[S.script])); }
 
 /* ============ 日文發音（Web Speech API）============ */
 const speechOK = ("speechSynthesis" in window) && (typeof SpeechSynthesisUtterance !== "undefined");
 let jaVoice = null;
+function speakWarn(t){ $("speakStatus").textContent=t; $("speakStatus").hidden=!t; }
 function pickVoice(){
-  if(!speechOK) return;
-  const voices = speechSynthesis.getVoices();
-  jaVoice = voices.find(v=>v.lang==="ja-JP")
-         || voices.find(v=>v.lang && v.lang.toLowerCase().startsWith("ja"))
-         || null;
+  if(!speechOK){ speakWarn("這個瀏覽器不支援發音，請改用 Safari、Edge 或 Chrome。"); return; }
+  const v = speechSynthesis.getVoices();
+  jaVoice = v.find(x=>x.lang==="ja-JP") || v.find(x=>/^ja/i.test(x.lang||"")) || null;
+  speakWarn(v.length && !jaVoice ? "這台裝置沒有日文語音，發音可能不準或沒聲音。請在系統設定加入日文語音，或改用 iPhone／Mac 的 Safari、Windows 的 Edge。" : "");
 }
-function updateSpeakStatus(){
-  const el = document.getElementById("speakStatus");
-  if(!el) return;
-  if(!speechOK){ el.textContent="⚠️ 此瀏覽器不支援語音合成"; return; }
-  const voices = speechSynthesis.getVoices();
-  if(jaVoice){
-    el.textContent = `✅ 日文語音：${jaVoice.name}`;
-    el.style.color = "#3a7d6e";
-  }else if(voices.length === 0){
-    el.textContent = "⏳ 語音載入中…按播放鈕試試看";
-    el.style.color = "#b0a48f";
-  }else{
-    el.textContent = "⚠️ 系統沒有日文語音包，可能用其他語音硬念或無聲。建議用 Edge 或 Mac/iPhone Safari";
-    el.style.color = "#d4502e";
-  }
-}
-if(speechOK){
-  pickVoice();
-  // 語音清單常常延遲載入，事件觸發時再抓一次
-  speechSynthesis.addEventListener("voiceschanged", ()=>{ pickVoice(); updateSpeakStatus(); });
-  // 保險：有些瀏覽器不觸發事件，延遲輪詢幾次
-  let tries = 0;
-  const poll = setInterval(()=>{ pickVoice(); updateSpeakStatus(); if(jaVoice || ++tries>12) clearInterval(poll); }, 250);
-}
+pickVoice();
+if(speechOK) speechSynthesis.addEventListener?.("voiceschanged", pickVoice); // 語音清單常延遲載入
 function speak(text, btn){
-  if(!speechOK){
-    if(btn){ btn.textContent="此瀏覽器不支援發音"; btn.disabled=true; }
-    return;
-  }
-  try{
-    speechSynthesis.cancel();
-    pickVoice(); // 點擊當下再抓一次最新語音
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "ja-JP";
-    if(jaVoice) u.voice = jaVoice;
-    u.rate = 0.85;  // 稍慢，方便跟讀
-    if(btn){
-      const label = btn.dataset.label || btn.textContent;
-      btn.dataset.label = label;
-      btn.classList.add("speaking");
-      u.onend = ()=> btn.classList.remove("speaking");
-      u.onerror = (ev)=>{
-        btn.classList.remove("speaking");
-        const el = document.getElementById("speakStatus");
-        if(el){ el.textContent = "⚠️ 播放失敗："+(ev.error||"未知")+"，多半是缺日文語音"; el.style.color="#d4502e"; }
-      };
-    }
-    speechSynthesis.speak(u);
-  }catch(err){
-    if(btn) btn.classList.remove("speaking");
-    console.warn("speech error", err);
-  }
+  pickVoice();
+  if(!speechOK){ $("setDlg").showModal(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang="ja-JP"; if(jaVoice) u.voice=jaVoice; u.rate=+S.rate;
+  document.querySelectorAll(".speaking").forEach(b=>b.classList.remove("speaking"));
+  btn?.classList.add("speaking");
+  u.onend = ()=> btn?.classList.remove("speaking");
+  u.onerror = e=>{
+    btn?.classList.remove("speaking");
+    if(!["canceled","interrupted"].includes(e.error)) speakWarn("發音播放失敗，請確認裝置有日文語音、音量已開，再試一次。");
+  };
+  speechSynthesis.speak(u);
 }
 
-/* ============ 切換模式 ============ */
-$("modeTabs").addEventListener("click", e=>{
-  const b = e.target.closest(".tab"); if(!b) return;
-  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
-  b.classList.add("active");
-  mode = b.dataset.mode;
-  $("writeView").style.display = mode==="write" ? "" : "none";
-  $("quizView").style.display  = mode==="quiz"  ? "" : "none";
-  $("ghostWrap").style.display = mode==="write" ? "" : "none";
-  $("sizeWrap").style.display  = mode==="write" ? "" : "none";
-  if(mode==="quiz") newQuestion();
-  else requestAnimationFrame(()=> canvases.forEach(fitCanvas));
-});
-
-$("scriptSel").addEventListener("change", e=>{
-  script = e.target.value;
-  wIndex = 0;
-  if(mode==="write"){ populateJump(); renderWord(); }
-  else { qScore=0; qNum=0; newQuestion(); }
-});
-$("ghostChk").addEventListener("change", e=>{
-  showGhost = e.target.checked;
-  document.querySelectorAll(".ghost").forEach(g=>g.style.opacity = showGhost ? 1 : 0);
-});
-
-/* ============ 手寫模式 ============ */
-function populateJump(){
-  const sel = $("wJump");
-  const list = WORDS[script];
-  sel.innerHTML = list.map((w,i)=>
-    `<option value="${i}">${i+1}. ${w.kana}（${w.zh}）</option>`
-  ).join("");
-  sel.value = wIndex;
+/* ============ 切換元件 ============ */
+function seg(id, get, set){
+  const el=$(id), paint=()=>el.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===String(get())));
+  el.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.dataset.v===String(get())) return; set(b.dataset.v); save(); paint(); });
+  paint(); return paint;
 }
-function gotoWord(i){
-  const len = WORDS[script].length;
-  wIndex = (i % len + len) % len; // wrap-around
-  renderWord();
+function showMode(){
+  $("writeView").hidden = S.mode!=="write"; $("quizView").hidden = S.mode!=="quiz";
+  if(S.mode==="write") renderWord(); else startQuiz();
 }
+const paintMode = seg("modeSeg",()=>S.mode,v=>{ S.mode=v; showMode(); });
+seg("scriptSeg",()=>S.script,v=>{ S.script=v; showMode(); });
+seg("sizeSeg",()=>S.size,v=>{ S.size=v; $("kanaRow").dataset.size=v; canvases.forEach(fitCanvas); });
+seg("rateSeg",()=>S.rate,v=>{ S.rate=v; });
+
+/* ============ 對話框 ============ */
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{ if(e.target===d||e.target.closest("[data-close]")) d.close(); }));
+$("setBtn").addEventListener("click",()=>$("setDlg").showModal());
+$("pickBtn").addEventListener("click",()=>{ renderPicker(); $("pickDlg").showModal(); $("wordList").querySelector("[aria-current=true]")?.scrollIntoView({block:"center"}); });
+function renderPicker(){
+  const l=words(), cur=current();
+  $("filterChips").innerHTML=FILTERS.map(([k,n])=>`<button data-f="${k}" aria-pressed="${k===S.filter}">${S.script==="kata"&&ROWS[k]?String.fromCharCode(k.charCodeAt(0)+96)+"行":n}</button>`).join("");
+  $("pickNote").textContent=`這個範圍寫過 ${l.filter(isDone).length} / ${l.length} 個。填空也會用同一個範圍出題。`;
+  $("wordList").innerHTML=l.map((w,i)=>`<button data-i="${i}" class="${isDone(w)?"done":""}" aria-current="${i===cur}" aria-label="${w.kana}，${w.zh}${isDone(w)?"，寫過":""}"><b>${w.kana}</b><small lang="zh-Hant">${w.zh}</small></button>`).join("");
+}
+$("filterChips").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  S.filter=b.dataset.f;
+  // 換範圍時從第一個還沒寫過的開始
+  const l=words(); S.at[S.script]=(l.find(w=>!isDone(w))||l[0]).kana; save();
+  renderPicker(); renderWord();
+});
+$("wordList").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; gotoWord(+b.dataset.i); $("pickDlg").close(); });
+
+/* ============ 手寫 ============ */
+const canvases = [];
+const ICON_SAY = '<svg class="i" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 8.5a5 5 0 010 7"/></svg>';
+function gotoWord(i){ const l=words(); S.at[S.script]=l[(i%l.length+l.length)%l.length].kana; save(); renderWord(); }
 function renderWord(){
-  const list = WORDS[script];
-  const w = list[wIndex];
-  $("wRomaji").textContent = w.romaji.toUpperCase();
-  $("wMeaning").innerHTML = w.zh + '<span class="en">'+w.en+'</span>';
-  $("wMnemonic").innerHTML = "💡 " + w.mn;
-
-  const row = $("kanaRow");
-  row.innerHTML = "";
-  canvases.length = 0;
+  const l=words(), i=current(), w=l[i];
+  $("wCounter").innerHTML=`<b>${i+1}</b> / ${l.length}　${filterName()}`;
+  $("wMeaning").textContent=w.zh;
+  $("wSub").innerHTML=`<span lang="ja-Latn">${w.romaji}</span> · <span lang="en">${w.en}</span>`;
+  const row=$("kanaRow"); row.innerHTML=""; row.dataset.size=S.size; canvases.length=0;
   [...w.kana].forEach(ch=>{
-    const cell = document.createElement("div");
-    cell.className = "kana-cell";
-    cell.innerHTML = `
-      <div class="gen-square">
-        <span class="ghost" style="opacity:${showGhost?1:0}">${ch}</span>
-        <canvas></canvas>
-      </div>
-      <span class="cell-romaji">${ch}</span>`;
-    row.appendChild(cell);
-    setupCanvas(cell.querySelector("canvas"));
+    const cell=document.createElement("div"); cell.className="kana-cell"; cell.lang="ja";
+    const mute = ch==="ー"||SMALL.includes(toHira(ch)); // 長音與小字不能單獨念
+    cell.innerHTML=`<div class="gen-square"><span class="ghost">${ch}</span><canvas aria-label="手寫格 ${ch}"></canvas></div>`+
+      (mute?`<span class="kana-say">${ch}</span>`:`<button class="kana-say" aria-label="播放 ${ch} 的發音">${ch}${ICON_SAY}</button>`);
+    if(!mute) cell.querySelector(".kana-say").onclick=e=>speak(ch,e.currentTarget);
+    row.appendChild(cell); setupCanvas(cell.querySelector("canvas"));
   });
-
-  // 更新導航
-  if($("wJump").options.length !== list.length) populateJump();
-  $("wJump").value = wIndex;
-  $("wCounter").textContent = `第 ${wIndex+1} / ${list.length} 個`;
+  paintGhost(); paintWrite();
 }
-
+function paintGhost(){
+  const w=words()[current()];
+  $("kanaRow").classList.toggle("blind",!S.ghost);
+  $("ghostBtn").setAttribute("aria-pressed",S.ghost);
+  $("wMnemonic").innerHTML = S.ghost ? w.mn : "默寫中：看意思或聽發音寫出來，想對答案就打開範本。";
+}
+function paintWrite(){
+  const any=canvases.some(c=>c._strokes.length), all=canvases.every(c=>c._strokes.length);
+  $("undoBtn").disabled=$("clearBtn").disabled=!any;
+  $("undoBtn").style.opacity=$("clearBtn").style.opacity=any?1:.4;
+  $("nextBtn").classList.toggle("ready",all);
+  $("nextBtn").textContent = all ? "寫好了，下一個" : "下一個";
+}
+function wordDone(){
+  const w=words()[current()], d=S.done[S.script]||(S.done[S.script]=[]);
+  if(!d.includes(w.kana)){ d.push(w.kana); save(); }
+  markPractice();
+}
 /* 筆劃以「相對座標 0~1」儲存，縮放格子時可等比重繪、不掉筆跡 */
 function setupCanvas(cv){
-  cv._strokes = [];          // [[{x,y},...], ...]
-  fitCanvas(cv);
-  canvases.push(cv);
-
-  let cur = null;
-  const pos = e=>{
-    const r = cv.getBoundingClientRect();
-    return { x:(e.clientX-r.left)/r.width, y:(e.clientY-r.top)/r.height };
-  };
-  const start = e=>{
-    if(e.button!==undefined && e.button!==0) return;
-    cv.setPointerCapture?.(e.pointerId);
-    window.getSelection?.()?.removeAllRanges();  // iOS：避免拖曳觸發選取反藍
-    cur = [pos(e)];
-    cur._t = performance.now();   // 記錄書寫順序，供復原使用
-    cv._strokes.push(cur);
-    e.preventDefault();
-  };
-  const move = e=>{
-    if(!cur) return;
-    cur.push(pos(e));
-    redraw(cv);
-    e.preventDefault();
-  };
-  const end = ()=>{
-    if(!cur) return;
-    cur = null;
-    if(canvases.every(c=>c._strokes.length)) markPractice(); // 每格都下筆才算練完一個單字
-  };
-
-  // Pointer Events 一次涵蓋滑鼠／觸控／觸控筆
-  cv.addEventListener("pointerdown", start);
-  cv.addEventListener("pointermove", move);
-  cv.addEventListener("pointerup", end);
-  cv.addEventListener("pointercancel", end);
-  cv.addEventListener("pointerleave", end);
-  cv.addEventListener("contextmenu", e=> e.preventDefault());
-  cv.addEventListener("selectstart", e=> e.preventDefault());
+  cv._strokes=[]; canvases.push(cv); fitCanvas(cv);
+  let cur=null, pid=null;
+  const pos=e=>{ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}; };
+  cv.addEventListener("pointerdown",e=>{
+    if(cur||e.button>0) return; // 忽略第二根手指與右鍵
+    pid=e.pointerId; try{ cv.setPointerCapture(pid); }catch(_){}
+    window.getSelection?.()?.removeAllRanges(); // iOS：避免拖曳觸發選取反藍
+    cur=[pos(e)]; cur._t=performance.now(); cv._strokes.push(cur); redraw(cv); e.preventDefault();
+  });
+  cv.addEventListener("pointermove",e=>{
+    if(!cur||e.pointerId!==pid) return;
+    (e.getCoalescedEvents?.()||[]).concat(e).forEach(p=>cur.push(pos(p))); // 補上中間點，快寫也平滑
+    redraw(cv); e.preventDefault();
+  });
+  const end=e=>{ if(!cur||e.pointerId!==pid) return; cur=null; paintWrite(); if(canvases.every(c=>c._strokes.length)) wordDone(); };
+  cv.addEventListener("pointerup",end); cv.addEventListener("pointercancel",end);
+  ["contextmenu","selectstart","touchstart"].forEach(t=>cv.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 }
-
-/* 依目前顯示尺寸設定畫布解析度（含高解析螢幕） */
+/* 依顯示尺寸設定畫布解析度與範本字級 */
 function fitCanvas(cv){
-  const dpr = window.devicePixelRatio || 1;
-  const size = cv.parentElement.clientWidth;
-  cv.width = Math.round(size*dpr);
-  cv.height = Math.round(size*dpr);
+  const size=cv.parentElement.clientWidth; if(!size) return;
+  cv.width=cv.height=Math.round(size*(window.devicePixelRatio||1));
+  cv.previousElementSibling.style.fontSize=size*.72+"px";
   redraw(cv);
 }
-
 function redraw(cv){
-  const ctx = cv.getContext("2d");
-  const w = cv.width, h = cv.height;
-  ctx.clearRect(0,0,w,h);
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.strokeStyle = "#2b2724";
-  ctx.lineWidth = Math.max(4, w * 0.045); // 筆畫粗細隨格子等比縮放
+  const c=cv.getContext("2d"), w=cv.width;
+  c.clearRect(0,0,w,w); c.lineCap=c.lineJoin="round"; c.strokeStyle="#1f1b2e"; c.lineWidth=Math.max(4,w*.05);
   cv._strokes.forEach(s=>{
-    if(s.length < 2){
-      // 單點也畫出一個圓點
-      if(s.length === 1){
-        ctx.beginPath();
-        ctx.arc(s[0].x*w, s[0].y*h, ctx.lineWidth/2, 0, Math.PI*2);
-        ctx.fillStyle = "#2b2724"; ctx.fill();
-      }
-      return;
-    }
-    ctx.beginPath();
-    ctx.moveTo(s[0].x*w, s[0].y*h);
-    for(let i=1;i<s.length;i++) ctx.lineTo(s[i].x*w, s[i].y*h);
-    ctx.stroke();
+    c.beginPath(); c.moveTo(s[0].x*w,s[0].y*w);
+    if(s.length<2) c.lineTo(s[0].x*w+.1,s[0].y*w);
+    for(let i=1;i<s.length;i++){ const p=s[i-1],q=s[i]; c.quadraticCurveTo(p.x*w,p.y*w,(p.x+q.x)/2*w,(p.y+q.y)/2*w); }
+    const z=s[s.length-1]; c.lineTo(z.x*w,z.y*w); c.stroke();
   });
 }
-
-/* 復原：移除「最後被畫的那一筆」（跨格子看時間順序） */
-function undoLast(){
-  // 找出最後有筆劃的 canvas（以最後一筆為準）
-  let target=null;
-  for(let i=canvases.length-1;i>=0;i--){
-    if(canvases[i]._strokes.length){ target = canvases[i]; break; }
-  }
-  if(!target) return;
-  // 若多格都有筆劃，選「最後一筆時間最新」的格子
-  let newest=null, newestT=-1;
-  canvases.forEach(cv=>{
-    const s = cv._strokes[cv._strokes.length-1];
-    if(s && s._t > newestT){ newestT = s._t; newest = cv; }
-  });
-  (newest||target)._strokes.pop();
-  redraw(newest||target);
-}
-
-$("clearBtn").addEventListener("click", ()=>{
-  canvases.forEach(cv=>{ cv._strokes = []; redraw(cv); });
+$("undoBtn").addEventListener("click",()=>{ // 跨格子找最後下筆的那一筆
+  const last=canvases.filter(c=>c._strokes.length).sort((a,b)=>b._strokes.at(-1)._t-a._strokes.at(-1)._t)[0];
+  if(last){ last._strokes.pop(); redraw(last); paintWrite(); }
 });
-$("undoBtn").addEventListener("click", undoLast);
-$("nextWordBtn").addEventListener("click", ()=> gotoWord(wIndex+1));
-$("nextNavBtn").addEventListener("click", ()=> gotoWord(wIndex+1));
-$("prevWordBtn").addEventListener("click", ()=> gotoWord(wIndex-1));
-$("wJump").addEventListener("change", e=> gotoWord(parseInt(e.target.value,10)));
-$("wSpeak").addEventListener("click", e=>{
-  speak(WORDS[script][wIndex].kana, e.currentTarget);
-});
+$("clearBtn").addEventListener("click",()=>{ canvases.forEach(c=>{ c._strokes=[]; redraw(c); }); paintWrite(); });
+$("ghostBtn").addEventListener("click",()=>{ S.ghost=!S.ghost; save(); paintGhost(); });
+$("nextBtn").addEventListener("click",()=>gotoWord(current()+1));
+$("skipBtn").addEventListener("click",()=>gotoWord(current()+1));
+$("prevBtn").addEventListener("click",()=>gotoWord(current()-1));
+$("wSpeak").addEventListener("click",e=>speak(words()[current()].kana,e.currentTarget));
+let rz; window.addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>canvases.forEach(fitCanvas),150); });
 
-/* ============ 填空遊戲 ============ */
-let qScore=0, qNum=0, qAnswered=false, qCurrentWord=null;
-const TOTAL_Q = 10;
-
-function allKana(){
-  const set = new Set();
-  WORDS[script].forEach(w=>[...w.kana].forEach(c=>{ if(c!=="ー") set.add(c); }));
-  return [...set];
+/* ============ 填空 ============ */
+const shuffle = a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+let Q=null;
+function startQuiz(){ Q={list:shuffle(words()).slice(0,10),n:0,ok:0,miss:[]}; $("quizPlay").hidden=false; $("quizResult").hidden=true; ask(); }
+function ask(){
+  const w=Q.list[Q.n], chars=[...w.kana];
+  // 選了範圍時，優先挖範圍內的假名；長音不挖
+  let spots=chars.map((c,i)=>i).filter(i=>chars[i]!=="ー");
+  const hit=S.filter==="all"?[]:spots.filter(i=>CHARS[S.filter].includes(toHira(chars[i]))); if(hit.length) spots=hit;
+  const at=shuffle(spots)[0], ans=chars[at], small=SMALL.includes(toHira(ans));
+  Object.assign(Q,{w,at,ans,answered:false});
+  // 干擾選項：小字配小字，免得一眼看穿
+  const pool=[...new Set(WORDS[S.script].flatMap(x=>[...x.kana]))].filter(c=>c!==ans&&c!=="ー"&&SMALL.includes(toHira(c))===small);
+  $("qCount").textContent=`${Q.n+1} / ${Q.list.length}`; $("qScore").textContent=`答對 ${Q.ok}`;
+  $("qBar").style.setProperty("--p",Q.n/Q.list.length*100+"%");
+  $("qWord").innerHTML=chars.map((c,i)=>i===at?'<span class="blank" aria-label="空格"></span>':c).join("");
+  $("qHint").textContent=`${w.zh} · ${w.romaji}`;
+  $("qOptions").innerHTML=shuffle([ans,...shuffle(pool).slice(0,3)]).map(c=>`<button class="opt" lang="ja">${c}</button>`).join("");
+  $("qFeedback").textContent=""; $("qFeedback").className="feedback";
+  $("qSpeak").hidden=true; $("qNext").disabled=true; $("qNext").className="go"; $("qNext").textContent="選出缺少的假名";
 }
-
-function newQuestion(){
-  qAnswered=false;
-  $("qFeedback").textContent="";
-  $("qFeedback").className="feedback";
-  $("qNextBtn").style.display="none";
-  $("qSpeak").style.display="none";
-
-  const list = WORDS[script];
-  const w = list[Math.floor(Math.random()*list.length)];
-  qCurrentWord = w;
-  const chars=[...w.kana];
-  // 挑一個非長音的位置挖空
-  let idx; do{ idx=Math.floor(Math.random()*chars.length); }while(chars[idx]==="ー");
-  const answer = chars[idx];
-
-  const disp = chars.map((c,i)=> i===idx ? '<span class="blank">＿</span>' : c).join("");
-  $("qWord").innerHTML = disp;
-  $("qHint").textContent = `${w.romaji.toUpperCase()} · ${w.zh}（${w.en}）`;
-
-  // 選項：正解 + 3 個干擾
-  const pool = allKana().filter(c=>c!==answer);
-  const opts = [answer];
-  while(opts.length<4 && pool.length){
-    opts.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
-  }
-  opts.sort(()=>Math.random()-.5);
-
-  const box = $("qOptions");
-  box.innerHTML="";
-  opts.forEach(o=>{
-    const b=document.createElement("button");
-    b.className="opt"; b.textContent=o;
-    b.addEventListener("click",()=>answerQ(b,o,answer));
-    box.appendChild(b);
-  });
-
-  qNum++;
-  $("qCount").textContent = `第 ${qNum} 題`;
-  $("qScore").textContent = `${qScore} 分`;
-  $("qBar").style.width = ((qNum-1)/TOTAL_Q*100)+"%";
+function answer(btn){
+  if(!btn||Q.answered) return; Q.answered=true; markPractice();
+  const ok=btn.textContent===Q.ans;
+  ok ? Q.ok++ : Q.miss.push(Q.w);
+  $("qOptions").querySelectorAll("button").forEach(b=>{ b.disabled=true; if(b.textContent===Q.ans) b.classList.add("correct"); });
+  if(!ok) btn.classList.add("wrong");
+  const bl=$("qWord").querySelector(".blank"); bl.textContent=Q.ans; bl.classList.add("fill"); if(ok) bl.classList.add("ok");
+  $("qFeedback").textContent=ok?"答對了":`答案是「${Q.ans}」`; $("qFeedback").classList.add(ok?"ok":"no");
+  $("qScore").textContent=`答對 ${Q.ok}`; $("qBar").style.setProperty("--p",(Q.n+1)/Q.list.length*100+"%");
+  $("qSpeak").hidden=false; $("qNext").disabled=false; $("qNext").classList.add("ready");
+  $("qNext").textContent = Q.n+1<Q.list.length ? "下一題" : "看成績";
+  speak(Q.w.kana,null);
 }
-
-function answerQ(btn, chosen, answer){
-  if(qAnswered) return;
-  qAnswered=true;
-  markPractice();
-  const btns=[...$("qOptions").children];
-  btns.forEach(b=>b.disabled=true);
-  if(chosen===answer){
-    btn.classList.add("correct");
-    qScore+=10;
-    $("qFeedback").textContent="正解！🎉 假名認得牢";
-    $("qFeedback").className="feedback ok";
-  }else{
-    btn.classList.add("wrong");
-    btns.find(b=>b.textContent===answer)?.classList.add("correct");
-    $("qFeedback").textContent=`差一點！答案是 ${answer}`;
-    $("qFeedback").className="feedback no";
-  }
-  $("qScore").textContent = `${qScore} 分`;
-  $("qBar").style.width = (qNum/TOTAL_Q*100)+"%";
-
-  // 答題後才顯示發音鈕並自動念一次完整單字
-  $("qSpeak").style.display="";
-  speak(qCurrentWord.kana, $("qSpeak"));
-
-  if(qNum>=TOTAL_Q){
-    $("qNextBtn").textContent="🏁 再玩一輪";
-    $("qNextBtn").style.display="";
-    $("qNextBtn").onclick=()=>{ qScore=0; qNum=0; newQuestion(); };
-    $("qFeedback").textContent += `　|　本輪結束：${qScore}/${TOTAL_Q*10} 分`;
-  }else{
-    $("qNextBtn").style.display="";
-    $("qNextBtn").onclick=newQuestion;
-  }
+function showResult(){
+  Q.over=true; const r=Q.ok/Q.list.length, m=r===1?0:r>=.7?2:r>=.4?3:4;
+  const say = r===1?"全對。……好啦，我承認有點感動。":r>=.7?"還可以。我沒有在稱讚你。":r>=.4?"嗯，我們再練一下比較好。":"你是不是都用猜的？";
+  $("quizPlay").hidden=true; $("quizResult").hidden=false;
+  $("quizResult").innerHTML=`<div class="result-art">${penSVG(m)}</div><h2>答對 ${Q.ok} / ${Q.list.length}</h2><p>${say}</p>`+
+    (Q.miss.length?`<ul class="miss">${Q.miss.map((w,i)=>`<li><b lang="ja">${w.kana}</b><span>${w.zh}</span><button class="mini" data-w="${i}">去寫這個字</button></li>`).join("")}</ul>`:"");
+  $("qSpeak").hidden=true; $("qNext").textContent="再玩一輪";
 }
+$("qOptions").addEventListener("click",e=>answer(e.target.closest(".opt")));
+$("qNext").addEventListener("click",()=>{ if(Q.over) startQuiz(); else if(++Q.n<Q.list.length) ask(); else showResult(); });
+$("qSpeak").addEventListener("click",()=>speak(Q.w.kana,null));
+$("quizResult").addEventListener("click",e=>{ const b=e.target.closest("[data-w]"); if(!b) return;
+  S.at[S.script]=Q.miss[+b.dataset.w].kana; S.mode="write"; save(); paintMode(); showMode(); });
 
 /* ============ ペン師範：幾天沒練，臉就多臭 ============
    心情 0 開心(今天有練) 1 等待 2 鬧彆扭(缺1天) 3 臭臉(缺2天) 4 生氣(缺3-4天) 5 背對你(缺5天以上)
@@ -2293,6 +2069,7 @@ function markPractice(){
   penMem={last:t, streak:d && t-d.last===1 ? d.streak+1 : 1};
   try{ localStorage.setItem(PEN_KEY,JSON.stringify(penMem)); }catch(e){}
   penLine=0; renderPen(); penAnim("pen-hop");
+  if($("penBtn").getBoundingClientRect().bottom>60) return; // 企鵝看得到時，牠自己的反應就夠了
   $("penToastArt").innerHTML=penSVG(0);
   $("penToastText").textContent = broke ? "哼，這次就原諒你" : `連續 ${penMem.streak} 天，今天已完成`;
   $("penToast").classList.add("show");
@@ -2303,42 +2080,13 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) renderPe
 renderPen();
 
 /* ============ 初始化 ============ */
-$("qSpeak").addEventListener("click", e=>{
-  if(qCurrentWord) speak(qCurrentWord.kana, e.currentTarget);
+document.addEventListener("keydown",e=>{ // 手寫：左右鍵換字；填空：1~4 作答
+  if(document.querySelector("dialog[open]")||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(S.mode==="write"&&e.key==="ArrowRight") gotoWord(current()+1);
+  else if(S.mode==="write"&&e.key==="ArrowLeft") gotoWord(current()-1);
+  else if(S.mode==="quiz"&&!Q.over&&/^[1-4]$/.test(e.key)) answer($("qOptions").children[e.key-1]);
 });
-renderWord();
-updateSpeakStatus();
-
-/* 格子大小滑桿：只調尺寸並等比重繪，不清空筆跡 */
-const sizeRange = $("sizeRange");
-function applyCellSize(px){
-  document.documentElement.style.setProperty("--cell", px+"px");
-  $("sizeVal").textContent = px;
-  // 等版面套用新尺寸後再重設畫布解析度
-  requestAnimationFrame(()=> canvases.forEach(fitCanvas));
-}
-sizeRange.addEventListener("input", e=> applyCellSize(parseInt(e.target.value,10)));
-// 手機預設小一點
-if(window.matchMedia("(max-width:480px)").matches){
-  sizeRange.value = 150;
-}
-applyCellSize(parseInt(sizeRange.value,10));
-
-/* 視窗縮放：重算解析度但保留筆跡（debounce） */
-let rzTimer;
-window.addEventListener("resize", ()=>{
-  clearTimeout(rzTimer);
-  rzTimer = setTimeout(()=>{ if(mode==="write") canvases.forEach(fitCanvas); }, 150);
-});
-
-/* 鍵盤導航：左右鍵換單字（輸入元件聚焦時不攔截） */
-document.addEventListener("keydown", e=>{
-  if(mode!=="write") return;
-  const t = e.target.tagName;
-  if(t==="SELECT"||t==="INPUT"||t==="TEXTAREA") return;
-  if(e.key==="ArrowRight"){ gotoWord(wIndex+1); e.preventDefault(); }
-  if(e.key==="ArrowLeft"){ gotoWord(wIndex-1); e.preventDefault(); }
-});
+showMode();
 </script>
 </body>
 </html>
