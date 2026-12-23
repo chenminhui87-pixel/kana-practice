@@ -286,7 +286,7 @@
     </section>
   </main>
 
-  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v6.0</footer>
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v6.1</footer>
 </div>
 
 <dialog id="pickDlg" aria-labelledby="pickTitle">
@@ -1987,14 +1987,14 @@ $("quizResult").addEventListener("click",e=>{ const b=e.target.closest("[data-w]
    心情 0 開心(今天有練) 1 等待 2 鬧彆扭(缺1天) 3 臭臉(缺2天) 4 生氣(缺3-4天) 5 背對你(缺5天以上)
    預覽任一表情：網址加 ?penguin=0~5（不會寫入紀錄） */
 const PEN_KEY = "kana-pen";
-/* 語氣：呆萌、嘴硬、藏不住很想你。像小孩講話，短句；不說教、不酸人、不講規則（規則放在對話框外）。
+/* 語氣：呆萌、嘴硬、藏不住很想你。像小孩講話，短句；不說教、不酸人、不講規則（規則放在對話框外）、不提到毛；每種心情 2～4 句就好，句子之間不要重複同一個哏。
    [日文] 會標成日文發音語言，和中文同一段、同樣粗細 */
 const PEN_LINES = [
   ["[やったー！]你來了你來了！我剛剛偷偷轉了一圈。","[えへへ]，今天的字好好看，可以貼在我肚子上嗎？","[おつかれさま～]去休息吧，筆我幫你收好。","[また明日ね！]明天……是睡一覺就到了，對不對？"],
   ["[ねえねえ]，今天陪我寫一個字好不好？一個就好。","[あっ]，你來了！位子我幫你坐得暖暖的。","[まだかな……]啊，我沒有在等你喔，我只是剛好站在這裡。"],
   ["昨天我等到睡著了……[べつに]，沒有很難過啦。","[ふーん]，昨天很忙喔？我有幫你留一張紙。"],
   ["[むぅ……]{n} 天沒看到你了。我的臉本來就這麼鼓，沒有在生氣。","[あのね]，我自己寫了好多個「[あ]」，每個都歪歪的。"],
-  ["[ぷんぷん！]{n} 天了！我現在很兇喔，你看我的毛！","[もう！]你再不來，我就……我就再等一下下。"],
+  ["[ぷんぷん！]{n} 天了！我現在很兇喔。……有嚇到嗎？","[もう！]你再不來，我就……我就再等一下下。"],
   ["……你陪我寫一個字，我就轉過去，好不好？","[しーらない]。……你有帶筆來的話，我可以考慮轉過去。"],
 ];
 const PEN_HELLO = ["[はじめまして！]我是[ぽてまる]。那個……可以陪我寫一個字嗎？"];
@@ -2066,7 +2066,7 @@ function penSVG(m){
 }
 
 const penDemo = (()=>{ const v=new URLSearchParams(location.search).get("penguin"); return /^[0-5]$/.test(v||"") ? +v : null; })();
-let penMem = null, penLine = penToday(), penMood = null;
+let penMem = null, penLine = penState().mood===1 ? 0 : penToday(), penMood = null;
 function penLoad(){
   try{ const d=JSON.parse(localStorage.getItem(PEN_KEY)); if(d && Number.isInteger(d.last)) return d; }catch(e){}
   return penMem;
