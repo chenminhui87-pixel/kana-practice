@@ -22,10 +22,10 @@
     --r:18px;
     /* 按鈕：primary＝這一步最該按的，每個畫面最多一顆；secondary＝其他動作。
        紅／綠只用在答錯／答對；--selected 只用在已選取的選項 */
-    --primary:#ffb020; --primary-press:#f09c00; --on-primary:#1f1b2e;
+    --primary:#3a5fb8; --primary-press:#2c4b98; --on-primary:#fff;
     --secondary:#fffdf8; --secondary-press:#ebe4d4; --on-secondary:#1f1b2e; --secondary-line:#1f1b2e;
     --disabled:#ebe4d4; --on-disabled:#665d70;
-    --selected:#1f1b2e; --on-selected:#fff;
+    --selected:#e4ebfa; --on-selected:#2c4b98; --selected-line:#3a5fb8;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{-webkit-text-size-adjust:100%}
@@ -67,7 +67,7 @@
   .modes{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin-bottom:12px}
   .seg{display:flex;background:#ebe4d4;border-radius:14px;padding:4px}
   .seg button{flex:1;min-height:40px;border-radius:11px;font-size:15px;font-weight:700;color:var(--muted);padding:0 8px;white-space:nowrap}
-  .seg button[aria-pressed=true]{background:var(--selected);color:var(--on-selected)}
+  .seg button[aria-pressed=true]{background:var(--card);color:var(--on-selected);box-shadow:0 1px 3px rgba(31,27,46,.18)}
 
   .card{background:var(--card);border:2px solid var(--ink);border-radius:var(--r);padding:8px 16px 18px}
 
@@ -76,7 +76,7 @@
   .pick{min-height:44px;padding:0 14px;border-radius:22px;font-size:14px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
   .pick b{color:var(--ink)}
   .pick svg.i{width:16px;height:16px}
-  .pick.review{background:#fff3d6;color:var(--ink)}
+  .pick.review{background:var(--selected);color:var(--on-selected)}
   .pick.review svg{display:none}
   .word{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .word-zh{font-size:25px;font-weight:800;line-height:1.25}
@@ -110,7 +110,7 @@
   .btn-secondary:active{background:var(--secondary-press)}
   .btn-primary:disabled,.btn-secondary:disabled{background:var(--disabled);color:var(--on-disabled);border-color:var(--disabled);cursor:default}
   .tool{width:58px;min-height:54px;border-radius:14px;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-  .tool[aria-pressed=true]{background:var(--selected);color:var(--on-selected)}
+  .tool[aria-pressed=true]{background:var(--selected);color:var(--on-selected);border-color:var(--selected-line)}
   .go{flex:1;min-height:54px;border-radius:14px;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
 
   /* 填空 */
@@ -125,7 +125,7 @@
   .blank.fill{border:3px solid var(--red);color:var(--red)}
   .blank.fill.ok{border-color:var(--green);color:var(--green)}
   .again{height:26px;margin-top:8px;text-align:center}
-  .again span{display:inline-block;background:#fff3d6;font-size:13px;font-weight:700;line-height:26px;padding:0 12px;border-radius:13px}
+  .again span{display:inline-block;background:var(--selected);color:var(--on-selected);font-size:13px;font-weight:700;line-height:26px;padding:0 12px;border-radius:13px}
   .quiz-hint{text-align:center;font-size:15px;color:var(--muted);margin-bottom:18px}
   .options{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:460px;margin:0 auto}
   .opt{font-size:34px;font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:14px;min-height:76px}
@@ -152,12 +152,12 @@
   .dlg-head{position:sticky;top:0;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px;z-index:1}
   .dlg-head h2{font-size:19px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-  .chips button{min-height:44px;min-width:44px;padding:0 13px;border-radius:14px;background:#ebe4d4;font-weight:700;font-size:15px}
-  .chips button[aria-pressed=true]{background:var(--selected);color:var(--on-selected)}
+  .chips button{border:2px solid transparent;min-height:44px;min-width:44px;padding:0 13px;border-radius:14px;background:#ebe4d4;font-weight:700;font-size:15px}
+  .chips button[aria-pressed=true]{background:var(--selected);color:var(--on-selected);border-color:var(--selected-line)}
   .dlg-note{font-size:14px;color:var(--muted);margin-bottom:10px}
   .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
   .words button{position:relative;text-align:left;border:2px solid var(--line);border-radius:12px;padding:8px 28px 8px 12px;min-height:58px;line-height:1.35}
-  .words button[aria-current=true]{border-color:var(--ink);background:#fff3d6}
+  .words button[aria-current=true]{border-color:var(--selected-line);background:var(--selected)}
   .words b{display:block;font-size:17px}
   .words small{color:var(--muted);font-size:13px}
   .words .done::after{content:"";position:absolute;right:10px;top:14px;width:7px;height:12px;border:solid var(--green);border-width:0 3px 3px 0;transform:rotate(42deg);border-radius:1px}
@@ -180,7 +180,7 @@
     .card{padding:12px 28px 26px}
     .options{grid-template-columns:repeat(4,1fr)}
     dialog{margin:auto;border-radius:24px}
-    .opt:hover:enabled{background:#fff3d6}
+    .opt:hover:enabled{background:var(--selected)}
     .words button:hover{border-color:var(--ink)}
   }
 
@@ -289,7 +289,7 @@
     </section>
   </main>
 
-  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v5.5</footer>
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v5.6</footer>
 </div>
 
 <dialog id="pickDlg" aria-labelledby="pickTitle">
