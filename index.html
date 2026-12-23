@@ -70,6 +70,8 @@
   .pick{min-height:44px;padding:0 14px;border-radius:22px;font-size:14px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
   .pick b{color:var(--ink)}
   .pick svg.i{width:16px;height:16px}
+  .pick.review{background:#fff3d6;color:var(--ink)}
+  .pick.review svg{display:none}
   .word{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .word-zh{font-size:25px;font-weight:800;line-height:1.25}
   .word-sub{font-size:14px;color:var(--muted)}
@@ -135,7 +137,6 @@
   .miss li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:2px solid #ebe4d4}
   .miss b{font-size:21px}
   .miss span{flex:1;color:var(--muted);font-size:14px}
-  .mini{min-height:44px;padding:0 14px;border-radius:12px;background:#ebe4d4;font-size:14px;font-weight:700}
 
   /* 對話框：手機從底部滑出 */
   dialog{border:0;color:inherit;background:var(--card);width:100%;max-width:560px;max-height:86vh;max-height:86dvh;margin:auto auto 0;border-radius:24px 24px 0 0;padding:0 18px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
@@ -273,12 +274,13 @@
       </div>
       <div class="bar">
         <button class="tool" id="qSpeak"><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 010 6M18.3 6.5a8 8 0 010 11"/></svg>再聽</button>
+        <button class="go sub" id="qAgain" hidden>再玩一輪</button>
         <button class="go" id="qNext"></button>
       </div>
     </section>
   </main>
 
-  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v5.2</footer>
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v5.3</footer>
 </div>
 
 <dialog id="pickDlg" aria-labelledby="pickTitle">
@@ -1755,12 +1757,15 @@ const FILTERS = [["all","全部"],...Object.keys(ROWS).map(k=>[k,k+"行"]),["dak
 // 片假名轉平假名後再比對，兩套假名共用同一組範圍
 const toHira = t => [...t].map(c=>c>="ァ"&&c<="ヶ" ? String.fromCharCode(c.charCodeAt(0)-96) : c).join("");
 const CHARS = Object.assign({daku:"がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ",yo:"ゃゅょ"},ROWS);
+/* 錯題練習：{list,i}。進行中時手寫只走這份清單，不動到原本練到哪；不存檔，重開就回到一般練習 */
+let R = null;
 function words(filter=S.filter){
+  if(R) return R.list;
   const all = WORDS[S.script];
   return filter==="all" ? all : all.filter(w=>[...toHira(w.kana)].some(c=>CHARS[filter].includes(c)));
 }
 function filterName(){ const n=FILTERS.find(f=>f[0]===S.filter)[1]; return S.script==="kata" ? n.replace(/^(.)行$/,(_,c)=>String.fromCharCode(c.charCodeAt(0)+96)+"行") : n; }
-function current(){ const l=words(); return Math.max(0,l.findIndex(w=>w.kana===S.at[S.script])); }
+function current(){ if(R) return R.i; const l=words(); return Math.max(0,l.findIndex(w=>w.kana===S.at[S.script])); }
 
 /* ============ 日文發音（Web Speech API）============ */
 const speechOK = ("speechSynthesis" in window) && (typeof SpeechSynthesisUtterance !== "undefined");
@@ -1800,15 +1805,15 @@ function showMode(){
   $("writeView").hidden = S.mode!=="write"; $("quizView").hidden = S.mode!=="quiz";
   if(S.mode==="write") renderWord(); else startQuiz();
 }
-const paintMode = seg("modeSeg",()=>S.mode,v=>{ S.mode=v; showMode(); });
-seg("scriptSeg",()=>S.script,v=>{ S.script=v; showMode(); });
+const paintMode = seg("modeSeg",()=>S.mode,v=>{ R=null; S.mode=v; showMode(); });
+seg("scriptSeg",()=>S.script,v=>{ R=null; S.script=v; showMode(); });
 seg("sizeSeg",()=>S.size,v=>{ S.size=v; $("kanaRow").dataset.size=v; canvases.forEach(fitCanvas); });
 seg("rateSeg",()=>S.rate,v=>{ S.rate=v; });
 
 /* ============ 對話框 ============ */
 document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{ if(e.target===d||e.target.closest("[data-close]")) d.close(); }));
 $("setBtn").addEventListener("click",()=>$("setDlg").showModal());
-$("pickBtn").addEventListener("click",()=>{ renderPicker(); $("pickDlg").showModal(); $("wordList").querySelector("[aria-current=true]")?.scrollIntoView({block:"center"}); });
+$("pickBtn").addEventListener("click",()=>{ if(R){ R=null; renderWord(); return; } renderPicker(); $("pickDlg").showModal(); $("wordList").querySelector("[aria-current=true]")?.scrollIntoView({block:"center"}); });
 function renderPicker(){
   const l=words(), cur=current();
   $("filterChips").innerHTML=FILTERS.map(([k,n])=>`<button data-f="${k}" aria-pressed="${k===S.filter}">${S.script==="kata"&&ROWS[k]?String.fromCharCode(k.charCodeAt(0)+96)+"行":n}</button>`).join("");
@@ -1825,12 +1830,18 @@ $("filterChips").addEventListener("click",e=>{
 $("wordList").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; gotoWord(+b.dataset.i); $("pickDlg").close(); });
 
 /* ============ 手寫 ============ */
+function startReview(list){ R={list,i:0}; S.mode="write"; paintMode(); showMode(); scrollTo(0,0); }
+function backToQuiz(){ R=null; S.mode="quiz"; save(); paintMode(); showMode(); scrollTo(0,0); }
 const canvases = [];
 const ICON_SAY = '<svg class="i" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 8.5a5 5 0 010 7"/></svg>';
-function gotoWord(i){ const l=words(); S.at[S.script]=l[(i%l.length+l.length)%l.length].kana; save(); renderWord(); }
+function gotoWord(i){
+  if(R){ if(i>=R.list.length) return backToQuiz(); R.i=Math.max(0,i); renderWord(); return; }
+  const l=words(); S.at[S.script]=l[(i%l.length+l.length)%l.length].kana; save(); renderWord(); }
 function renderWord(){
   const l=words(), i=current(), w=l[i];
-  $("wCounter").innerHTML=`<b>${i+1}</b> / ${l.length}　${filterName()}`;
+  $("wCounter").innerHTML = R ? `錯題 <b>${i+1}</b> / ${l.length}　結束` : `<b>${i+1}</b> / ${l.length}　${filterName()}`;
+  $("pickBtn").classList.toggle("review",!!R); $("pickBtn").setAttribute("aria-label", R ? `錯題第 ${i+1} 個，共 ${l.length} 個，按一下結束錯題練習` : `第 ${i+1} 個，共 ${l.length} 個，選單字`);
+  $("prevBtn").style.visibility = R&&i===0 ? "hidden" : "";
   $("wMeaning").textContent=w.zh;
   $("wSub").innerHTML=`<span lang="ja-Latn">${w.romaji}</span> · <span lang="en">${w.en}</span>`;
   const row=$("kanaRow"); row.innerHTML=""; row.dataset.size=S.size; canvases.length=0;
@@ -1855,7 +1866,8 @@ function paintWrite(){
   $("undoBtn").disabled=$("clearBtn").disabled=!any;
   $("undoBtn").style.opacity=$("clearBtn").style.opacity=any?1:.4;
   $("nextBtn").classList.toggle("ready",all);
-  $("nextBtn").textContent = all ? "寫好了，下一個" : "下一個";
+  const last=R&&R.i===R.list.length-1;
+  $("nextBtn").textContent = last ? (all?"錯題寫完，再玩一輪":"再玩一輪") : R ? (all?"寫好了，下一個錯題":"下一個錯題") : all ? "寫好了，下一個" : "下一個";
 }
 function wordDone(){
   const w=words()[current()], d=S.done[S.script]||(S.done[S.script]=[]);
@@ -1914,7 +1926,7 @@ let rz; window.addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout((
 /* ============ 填空 ============ */
 const shuffle = a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 let Q=null;
-function startQuiz(){ Q={list:shuffle(words()).slice(0,10),n:0,ok:0,miss:[]}; $("quizPlay").hidden=false; $("quizResult").hidden=true; ask(); }
+function startQuiz(){ Q={list:shuffle(words()).slice(0,10),n:0,ok:0,miss:[]}; $("quizPlay").hidden=false; $("quizResult").hidden=$("qAgain").hidden=true; ask(); }
 function ask(){
   const w=Q.list[Q.n], chars=[...w.kana];
   // 選了範圍時，優先挖範圍內的假名；長音不挖
@@ -1950,14 +1962,15 @@ function showResult(){
   const say = r===1?"全對。……好啦，我承認有點感動。":r>=.7?"還可以。我沒有在稱讚你。":r>=.4?"嗯，我們再練一下比較好。":"你是不是都用猜的？";
   $("quizPlay").hidden=true; $("quizResult").hidden=false;
   $("quizResult").innerHTML=`<div class="result-art">${penSVG(m)}</div><h2>答對 ${Q.ok} / ${Q.list.length}</h2><p>${say}</p>`+
-    (Q.miss.length?`<ul class="miss">${Q.miss.map((w,i)=>`<li><b lang="ja">${w.kana}</b><span>${w.zh}</span><button class="mini" data-w="${i}">去寫這個字</button></li>`).join("")}</ul>`:"");
-  $("qSpeak").hidden=true; $("qNext").textContent="再玩一輪";
+    (Q.miss.length?`<ul class="miss">${Q.miss.map((w,i)=>`<li><b lang="ja">${w.kana}</b><span>${w.zh}</span><button class="icon-btn" data-w="${i}" aria-label="播放 ${w.kana} 的發音">${ICON_SAY}</button></li>`).join("")}</ul>`:"");
+  $("qSpeak").hidden=true; $("qAgain").hidden=!Q.miss.length;
+  $("qNext").textContent = Q.miss.length ? `練這 ${Q.miss.length} 個錯題` : "再玩一輪";
 }
 $("qOptions").addEventListener("click",e=>answer(e.target.closest(".opt")));
-$("qNext").addEventListener("click",()=>{ if(Q.over) startQuiz(); else if(++Q.n<Q.list.length) ask(); else showResult(); });
+$("qNext").addEventListener("click",()=>{ if(Q.over) Q.miss.length ? startReview(Q.miss) : startQuiz(); else if(++Q.n<Q.list.length) ask(); else showResult(); });
 $("qSpeak").addEventListener("click",()=>speak(Q.w.kana,null));
-$("quizResult").addEventListener("click",e=>{ const b=e.target.closest("[data-w]"); if(!b) return;
-  S.at[S.script]=Q.miss[+b.dataset.w].kana; S.mode="write"; save(); paintMode(); showMode(); });
+$("qAgain").addEventListener("click",startQuiz);
+$("quizResult").addEventListener("click",e=>{ const b=e.target.closest("[data-w]"); if(b) speak(Q.miss[+b.dataset.w].kana,null); });
 
 /* ============ ぽてまる：幾天沒練，臉就多臭 ============
    心情 0 開心(今天有練) 1 等待 2 鬧彆扭(缺1天) 3 臭臉(缺2天) 4 生氣(缺3-4天) 5 背對你(缺5天以上)
