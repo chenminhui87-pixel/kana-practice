@@ -7,7 +7,7 @@
 <meta name="description" content="免費線上日文五十音練習：手寫描摹、發音朗讀、填空遊戲，205 個好記單字涵蓋清音、濁音、拗音。">
 <meta name="theme-color" content="#f7f3e9">
 <meta property="og:title" content="假名練習所｜かな道場">
-<meta property="og:description" content="一天寫一個單字就好。沒來的話，ぽてまる會不高興。">
+<meta property="og:description" content="一天寫一個單字就好。ぽてまる已經幫你把位子坐暖了。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kanastudyeveryday.netlify.app/">
 <meta property="og:image" content="https://kanastudyeveryday.netlify.app/og.png">
@@ -47,14 +47,13 @@
   .icon-btn:active{background:var(--line)}
 
   /* 企鵝 */
-  .pen{display:flex;align-items:center;gap:16px;margin:4px 0 14px}
+  .pen{display:flex;align-items:center;gap:16px;margin:4px 0 6px}
   .pen-btn{flex:0 0 auto;width:96px;border-radius:20px}
   .pen svg,.pen-toast svg,.result-art svg{display:block;width:100%;height:auto}
   .pen-bubble{position:relative;flex:1;background:var(--card);border:1.5px solid var(--secondary-line);border-radius:var(--r);padding:10px 14px}
   .pen-bubble::before{content:"";position:absolute;left:-7.5px;top:50%;width:12px;height:12px;background:var(--card);border-left:1.5px solid var(--secondary-line);border-bottom:1.5px solid var(--secondary-line);transform:translateY(-50%) rotate(45deg)}
-  .pen-ja{font-size:17px;font-weight:800;line-height:1.35}
-  .pen-zh{font-size:14px;line-height:1.5}
-  .pen-streak{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:3px}
+  .pen-bubble p{font-size:15px;line-height:1.6}
+  .pen-streak{text-align:center;font-size:13px;color:var(--muted);margin-bottom:12px}
   .pen-toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-180%);display:flex;align-items:center;gap:12px;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:var(--r);padding:6px 20px 6px 12px;font-size:15px;font-weight:700;white-space:nowrap;visibility:hidden;transition:transform .35s,visibility .35s;z-index:20;pointer-events:none}
   .pen-toast.show{transform:translate(-50%,0);visibility:visible}
   .pen-toast span:first-child{width:52px}
@@ -173,10 +172,10 @@
   @media(min-width:640px){
     h1{font-size:26px}
     .top{padding-top:22px}
-    .pen{justify-content:center;margin-bottom:20px}
+    .pen{justify-content:center;margin-bottom:10px}
     .pen-btn{width:140px}
     .pen-bubble{flex:0 1 400px;padding:14px 18px}
-    .pen-ja{font-size:21px}.pen-zh{font-size:15px}
+    .pen-bubble p{font-size:17px}
     .card{padding:12px 28px 26px}
     .options{grid-template-columns:repeat(4,1fr)}
     dialog{margin:auto;border-radius:24px}
@@ -234,11 +233,9 @@
 
   <section class="pen" aria-label="ぽてまる">
     <button class="pen-btn" id="penBtn" aria-label="點一下，聽ぽてまる再說一句"></button>
-    <div class="pen-bubble">
-      <div aria-live="polite"><p class="pen-ja" id="penJa" lang="ja"></p><p class="pen-zh" id="penZh"></p></div>
-      <p class="pen-streak" id="penStreak"></p>
-    </div>
+    <div class="pen-bubble"><p id="penSay" aria-live="polite"></p></div>
   </section>
+  <p class="pen-streak" id="penStreak"></p>
   <div class="pen-toast" id="penToast" role="status"><span id="penToastArt"></span><span id="penToastText"></span></div>
 
   <div class="modes">
@@ -289,7 +286,7 @@
     </section>
   </main>
 
-  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v5.8</footer>
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v5.9</footer>
 </div>
 
 <dialog id="pickDlg" aria-labelledby="pickTitle">
@@ -1972,8 +1969,8 @@ function answer(btn){
   speak(Q.w.kana,null);
 }
 function showResult(){
-  Q.over=true; const r=Q.ok/Q.list.length, m=r===1?0:r>=.7?2:r>=.4?3:4;
-  const say = r===1?"全對。……好啦，我承認有點感動。":r>=.7?"還可以。我沒有在稱讚你。":r>=.4?"嗯，我們再練一下比較好。":"你是不是都用猜的？";
+  Q.over=true; const r=Q.ok/Q.list.length, m=r>=.7?0:1;
+  const say = r===1?"全對！你好厲害，可以教我嗎？":r>=.7?"差一點點就滿分了，我看得好緊張。":r>=.4?"這幾個字滑滑的，我也常常抓不住。":"沒關係，我第一次考的時候，把考卷坐皺了。";
   $("quizPlay").hidden=true; $("quizResult").hidden=false;
   $("quizResult").innerHTML=`<div class="result-art">${penSVG(m)}</div><h2>答對 ${Q.ok} / ${Q.list.length}</h2><p>${say}</p>`+
     (Q.miss.length?`<ul class="miss">${Q.miss.map((w,i)=>`<li><b lang="ja">${w.kana}</b><span>${w.zh}</span><button class="icon-btn" data-w="${i}" aria-label="播放 ${w.kana} 的發音">${ICON_SAY}</button></li>`).join("")}</ul>`:"");
@@ -1990,15 +1987,17 @@ $("quizResult").addEventListener("click",e=>{ const b=e.target.closest("[data-w]
    心情 0 開心(今天有練) 1 等待 2 鬧彆扭(缺1天) 3 臭臉(缺2天) 4 生氣(缺3-4天) 5 背對你(缺5天以上)
    預覽任一表情：網址加 ?penguin=0~5（不會寫入紀錄） */
 const PEN_KEY = "kana-pen";
+/* 語氣：呆萌、嘴硬、藏不住很想你。像小孩講話，短句；不說教、不酸人、不講規則（規則放在對話框外）。
+   [日文] 會標成日文發音語言，和中文同一段、同樣粗細 */
 const PEN_LINES = [
-  [["やったね！","今天有練。我就知道你還是在乎我的。"],["えらい！","很棒。之前那張臉不是針對你。"],["また明日","明天也會來吧？我只是問問。"]],
-  [["まだ？","今天還沒練喔。沒事，我站著等就好。"],["待ってるよ","墨都磨好了，你慢慢來。"],["ひま？","有空滑手機，應該也有空寫一個字吧。"]],
-  [["ふーん","昨天沒來啊。沒關係，我也沒有很在意。"],["べつに","沒怎樣。我說了，沒怎樣。"]],
-  [["へえ…","{n} 天沒來了。あ 跟 お 還分得出來嗎？"],["忙しいんだ","很忙嘛，忙到一個假名都寫不了。"]],
-  [["もういい","{n} 天了。你看，我氣到毛都炸了。"],["うそつき","是誰說要把五十音學起來的？"]],
-  [["……","{n} 天了。我不想轉過去看你。"],["だれ？","請問你是哪位？"]],
+  ["[やったー！]你來了你來了！我剛剛偷偷轉了一圈。","[えへへ]，今天的字好好看，可以貼在我肚子上嗎？","[おつかれさま～]去休息吧，筆我幫你收好。","[また明日ね！]明天……是睡一覺就到了，對不對？"],
+  ["[ねえねえ]，今天陪我寫一個字好不好？一個就好。","[あっ]，你來了！位子我幫你坐得暖暖的。","[まだかな……]啊，我沒有在等你喔，我只是剛好站在這裡。"],
+  ["昨天我等到睡著了……[べつに]，沒有很難過啦。","[ふーん]，昨天很忙喔？我有幫你留一張紙。"],
+  ["[むぅ……]{n} 天沒看到你了。我的臉本來就這麼鼓，沒有在生氣。","[あのね]，我自己寫了好多個「[あ]」，每個都歪歪的。"],
+  ["[ぷんぷん！]{n} 天了！我現在很兇喔，你看我的毛！","[もう！]你再不來，我就……我就再等一下下。"],
+  ["……{n} 天了。我在看牆壁，牆壁每天都在。","[しーらない]。……你有帶筆來的話，我可以考慮轉過去。"],
 ];
-const PEN_HELLO = [["はじめまして","我是ぽてまる。一天寫一個單字就好，我不會生氣的。應該。"]];
+const PEN_HELLO = ["[はじめまして！]我是[ぽてまる]。那個……可以陪我寫一個字嗎？"];
 
 /* 造型規範
    三個記憶點：愛心形白臉、朱紅道場腰帶、練完才有的花丸。
@@ -2067,7 +2066,7 @@ function penSVG(m){
 }
 
 const penDemo = (()=>{ const v=new URLSearchParams(location.search).get("penguin"); return /^[0-5]$/.test(v||"") ? +v : null; })();
-let penMem = null, penLine = 0, penMood = null;
+let penMem = null, penLine = penToday(), penMood = null;
 function penLoad(){
   try{ const d=JSON.parse(localStorage.getItem(PEN_KEY)); if(d && Number.isInteger(d.last)) return d; }catch(e){}
   return penMem;
@@ -2084,12 +2083,11 @@ function penState(){
 function renderPen(){
   const s=penState(), set=s.hello?PEN_HELLO:PEN_LINES[s.mood], l=set[penLine%set.length];
   if(penMood!==s.mood){ $("penBtn").innerHTML=penSVG(s.mood); penMood=s.mood; }
-  $("penJa").textContent=l[0];
-  $("penZh").textContent=l[1].replace("{n}",s.missed);
-  $("penStreak").textContent = s.mood===0 ? `連續 ${s.streak} 天，今天已完成`
-    : s.streak ? `連續 ${s.streak} 天，今天還沒練`
-    : s.hello ? "寫完一個單字，或答一題填空，就算今天有練"
-    : "紀錄斷了，寫個單字重來";
+  $("penSay").innerHTML=l.replace("{n}",s.missed).replace(/\[(.+?)\]/g,'<span lang="ja">$1</span>');
+  $("penStreak").textContent = s.mood===0 ? `連續 ${s.streak} 天 · 今天已完成`
+    : s.streak ? `連續 ${s.streak} 天 · 今天還沒練`
+    : s.hello ? "寫完一個單字或答一題填空，就算今天有練"
+    : "寫完一個單字或答一題填空，重新開始累計天數";
 }
 function penAnim(cls){ const el=$("penBtn").firstElementChild; el.classList.remove("pen-hop","pen-shake"); void el.getBoundingClientRect(); el.classList.add(cls); }
 let penToastTimer;
@@ -2103,7 +2101,7 @@ function markPractice(){
   penLine=0; renderPen(); penAnim("pen-hop");
   if($("penBtn").getBoundingClientRect().bottom>60) return; // 企鵝看得到時，牠自己的反應就夠了
   $("penToastArt").innerHTML=penSVG(0);
-  $("penToastText").textContent = broke ? "哼，這次就原諒你" : `連續 ${penMem.streak} 天，今天已完成`;
+  $("penToastText").textContent = broke ? "你回來了！我才沒有一直在等" : `今天也寫了！連續 ${penMem.streak} 天`;
   $("penToast").classList.add("show");
   clearTimeout(penToastTimer); penToastTimer=setTimeout(()=>$("penToast").classList.remove("show"),3000);
 }
