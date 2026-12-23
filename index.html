@@ -7,7 +7,7 @@
 <meta name="description" content="免費線上日文五十音練習：手寫描摹、發音朗讀、填空遊戲，205 個好記單字涵蓋清音、濁音、拗音。">
 <meta name="theme-color" content="#f7f3e9">
 <meta property="og:title" content="假名練習所｜かな道場">
-<meta property="og:description" content="一天寫一個單字就好。沒來的話，ペン師範會不高興。">
+<meta property="og:description" content="一天寫一個單字就好。沒來的話，ぽてまる會不高興。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kanastudyeveryday.netlify.app/">
 <meta property="og:image" content="https://kanastudyeveryday.netlify.app/og.png">
@@ -175,7 +175,7 @@
     .words button:hover{border-color:var(--ink)}
   }
 
-  /* ペン師範待機動作：.pn0~.pn5 對應心情 0~5 */
+  /* ぽてまる待機動作：.pn0~.pn5 對應心情 0~5 */
   .pn-body{transform-origin:100px 190px;animation:pnBreath 3.2s ease-in-out infinite}
   .pn-pupil,.pn-mark>*{transform-box:fill-box;transform-origin:center}
   /* 眨眼＝切換成另外畫的閉眼線，不可以用縮放把眼睛壓扁 */
@@ -223,8 +223,8 @@
     <button class="icon-btn" id="setBtn" aria-label="設定"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
   </header>
 
-  <section class="pen" aria-label="ペン師範">
-    <button class="pen-btn" id="penBtn" aria-label="點一下，聽ペン師範再說一句"></button>
+  <section class="pen" aria-label="ぽてまる">
+    <button class="pen-btn" id="penBtn" aria-label="點一下，聽ぽてまる再說一句"></button>
     <div class="pen-bubble">
       <div aria-live="polite"><p class="pen-ja" id="penJa" lang="ja"></p><p class="pen-zh" id="penZh"></p></div>
       <p class="pen-streak" id="penStreak"></p>
@@ -278,7 +278,7 @@
     </section>
   </main>
 
-  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v5.1</footer>
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v5.2</footer>
 </div>
 
 <dialog id="pickDlg" aria-labelledby="pickTitle">
@@ -1959,7 +1959,7 @@ $("qSpeak").addEventListener("click",()=>speak(Q.w.kana,null));
 $("quizResult").addEventListener("click",e=>{ const b=e.target.closest("[data-w]"); if(!b) return;
   S.at[S.script]=Q.miss[+b.dataset.w].kana; S.mode="write"; save(); paintMode(); showMode(); });
 
-/* ============ ペン師範：幾天沒練，臉就多臭 ============
+/* ============ ぽてまる：幾天沒練，臉就多臭 ============
    心情 0 開心(今天有練) 1 等待 2 鬧彆扭(缺1天) 3 臭臉(缺2天) 4 生氣(缺3-4天) 5 背對你(缺5天以上)
    預覽任一表情：網址加 ?penguin=0~5（不會寫入紀錄） */
 const PEN_KEY = "kana-pen";
@@ -1971,7 +1971,7 @@ const PEN_LINES = [
   [["もういい","{n} 天了。你看，我氣到毛都炸了。"],["うそつき","是誰說要把五十音學起來的？"]],
   [["……","{n} 天了。我不想轉過去看你。"],["だれ？","請問你是哪位？"]],
 ];
-const PEN_HELLO = [["はじめまして","我是ペン師範。一天寫一個單字就好，我不會生氣的。應該。"]];
+const PEN_HELLO = [["はじめまして","我是ぽてまる。一天寫一個單字就好，我不會生氣的。應該。"]];
 
 /* 造型規範
    三個記憶點：愛心形白臉、朱紅道場腰帶、練完才有的花丸。
