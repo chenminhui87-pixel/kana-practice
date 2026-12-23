@@ -112,12 +112,14 @@
   .progress{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
   .progress i{flex:1;height:8px;background:#ebe4d4;border-radius:99px;overflow:hidden}
   .progress i::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--red);border-radius:99px;transition:width .3s}
-  .quiz-display{font-size:clamp(38px,11vw,58px);font-weight:800;line-height:1;margin:16px 0 6px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
+  .quiz-display{font-size:clamp(38px,11vw,58px);font-weight:800;line-height:1;margin:4px 0 6px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
   /* 每個字（含空格）都是同高的置中格子，填入後才不會上下偏移 */
   .quiz-display span{display:grid;place-items:center;height:1.3em}
   .quiz-display .blank{width:1.3em;border:3px dashed var(--red);border-radius:12px;margin:0 3px}
   .blank.fill{border-style:solid;color:var(--red)}
   .blank.fill.ok{border-color:var(--green);color:var(--green)}
+  .again{height:26px;margin-top:8px;text-align:center}
+  .again span{display:inline-block;background:#fff3d6;font-size:13px;font-weight:700;line-height:26px;padding:0 12px;border-radius:13px}
   .quiz-hint{text-align:center;font-size:15px;color:var(--muted);margin-bottom:18px}
   .options{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:460px;margin:0 auto}
   .opt{font-size:34px;font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:14px;min-height:76px}
@@ -265,6 +267,7 @@
       <div class="card" id="quizCard">
         <div id="quizPlay">
           <div class="progress"><span id="qCount"></span><i id="qBar"></i><span id="qScore"></span></div>
+          <p class="again"><span id="qAgainTag" hidden>上次答錯</span></p>
           <p class="quiz-display" id="qWord" lang="ja"></p>
           <p class="quiz-hint" id="qHint"></p>
           <div class="options" id="qOptions"></div>
@@ -280,7 +283,7 @@
     </section>
   </main>
 
-  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v5.3</footer>
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v5.4</footer>
 </div>
 
 <dialog id="pickDlg" aria-labelledby="pickTitle">
@@ -1745,7 +1748,7 @@ const WORDS = {
 /* ============ 狀態（存在這台裝置的瀏覽器）============ */
 const $ = id => document.getElementById(id);
 const STORE = "kana-state";
-const S = Object.assign({mode:"write",script:"hira",filter:"all",ghost:true,size:"m",rate:.85,at:{},done:{}},
+const S = Object.assign({mode:"write",script:"hira",filter:"all",ghost:true,size:"m",rate:.85,at:{},done:{},retry:{}},
   (()=>{ try{ return JSON.parse(localStorage.getItem(STORE))||{}; }catch(e){ return {}; } })());
 function save(){ try{ localStorage.setItem(STORE,JSON.stringify(S)); }catch(e){} }
 const isDone = w => (S.done[S.script]||[]).includes(w.kana);
@@ -1926,14 +1929,19 @@ let rz; window.addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout((
 /* ============ 填空 ============ */
 const shuffle = a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 let Q=null;
-function startQuiz(){ Q={list:shuffle(words()).slice(0,10),n:0,ok:0,miss:[]}; $("quizPlay").hidden=false; $("quizResult").hidden=$("qAgain").hidden=true; ask(); }
+/* 待複習：S.retry[假名種類] = {單字: 上次答錯的位置}。下一輪優先考同一個假名，答對才移除 */
+const retry = ()=> S.retry[S.script] || (S.retry[S.script]={});
+function startQuiz(){
+  const all=shuffle(words()), again=all.filter(w=>w.kana in retry());
+  Q={list:[...again,...all.filter(w=>!again.includes(w))].slice(0,10),n:0,ok:0,miss:[]}; $("quizPlay").hidden=false; $("quizResult").hidden=$("qAgain").hidden=true; ask(); }
 function ask(){
   const w=Q.list[Q.n], chars=[...w.kana];
   // 選了範圍時，優先挖範圍內的假名；長音不挖
   let spots=chars.map((c,i)=>i).filter(i=>chars[i]!=="ー");
   const hit=S.filter==="all"?[]:spots.filter(i=>CHARS[S.filter].includes(toHira(chars[i]))); if(hit.length) spots=hit;
-  const at=shuffle(spots)[0], ans=chars[at], small=SMALL.includes(toHira(ans));
-  Object.assign(Q,{w,at,ans,answered:false});
+  const again=w.kana in retry(), at=again?retry()[w.kana]:shuffle(spots)[0], ans=chars[at], small=SMALL.includes(toHira(ans));
+  Object.assign(Q,{w,at,ans,again,answered:false});
+  $("qAgainTag").hidden=!again;
   // 干擾選項：小字配小字，免得一眼看穿
   const pool=[...new Set(WORDS[S.script].flatMap(x=>[...x.kana]))].filter(c=>c!==ans&&c!=="ー"&&SMALL.includes(toHira(c))===small);
   $("qCount").textContent=`${Q.n+1} / ${Q.list.length}`; $("qScore").textContent=`答對 ${Q.ok}`;
@@ -1947,11 +1955,12 @@ function ask(){
 function answer(btn){
   if(!btn||Q.answered) return; Q.answered=true; markPractice();
   const ok=btn.textContent===Q.ans;
-  ok ? Q.ok++ : Q.miss.push(Q.w);
+  if(ok){ Q.ok++; delete retry()[Q.w.kana]; } else { Q.miss.push(Q.w); retry()[Q.w.kana]=Q.at; }
+  save();
   $("qOptions").querySelectorAll("button").forEach(b=>{ b.disabled=true; if(b.textContent===Q.ans) b.classList.add("correct"); });
   if(!ok) btn.classList.add("wrong");
   const bl=$("qWord").querySelector(".blank"); bl.textContent=Q.ans; bl.classList.add("fill"); if(ok) bl.classList.add("ok");
-  $("qFeedback").textContent=ok?"答對了":`答案是「${Q.ans}」`; $("qFeedback").classList.add(ok?"ok":"no");
+  $("qFeedback").textContent=ok?(Q.again?"這次記住了":"答對了"):`答案是「${Q.ans}」`; $("qFeedback").classList.add(ok?"ok":"no");
   $("qScore").textContent=`答對 ${Q.ok}`; $("qBar").style.setProperty("--p",(Q.n+1)/Q.list.length*100+"%");
   $("qSpeak").hidden=false; $("qNext").disabled=false; $("qNext").classList.add("ready");
   $("qNext").textContent = Q.n+1<Q.list.length ? "下一題" : "看成績";
