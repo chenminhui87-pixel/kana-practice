@@ -23,7 +23,7 @@
     /* 按鈕：primary＝這一步最該按的，每個畫面最多一顆；secondary＝其他動作。
        紅／綠只用在答錯／答對；--selected 只用在已選取的選項 */
     --primary:#3a5fb8; --primary-press:#2c4b98; --on-primary:#fff;
-    --secondary:#fffdf8; --secondary-press:#ebe4d4; --on-secondary:#1f1b2e; --secondary-line:#1f1b2e;
+    --secondary:#fffdf8; --secondary-press:#ebe4d4; --on-secondary:#1f1b2e; --secondary-line:#cfc4b0; /* 淺框：墨黑框只留給填空選項，避免操作按鈕看起來像答案 */
     --disabled:#ebe4d4; --on-disabled:#665d70;
     --selected:#e4ebfa; --on-selected:#2c4b98; --selected-line:#3a5fb8;
   }
@@ -106,7 +106,7 @@
   .bar{position:sticky;bottom:0;z-index:10;display:flex;gap:8px;align-items:stretch;margin:0 -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 14px)}
   .btn-primary{background:var(--primary);color:var(--on-primary);border:2px solid var(--primary)}
   .btn-primary:active{background:var(--primary-press);border-color:var(--primary-press)}
-  .btn-secondary{background:var(--secondary);color:var(--on-secondary);border:2px solid var(--secondary-line)}
+  .btn-secondary{background:var(--secondary);color:var(--on-secondary);border:1.5px solid var(--secondary-line)}
   .btn-secondary:active{background:var(--secondary-press)}
   .btn-primary:disabled,.btn-secondary:disabled{background:var(--disabled);color:var(--on-disabled);border-color:var(--disabled);cursor:default}
   .tool{width:58px;min-height:54px;border-radius:14px;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -289,7 +289,7 @@
     </section>
   </main>
 
-  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v5.6</footer>
+  <footer>かな道場 · 邊寫邊笑，假名自然記得牢 · v5.7</footer>
 </div>
 
 <dialog id="pickDlg" aria-labelledby="pickTitle">
